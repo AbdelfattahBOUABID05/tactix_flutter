@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_application_1/core/state/app_state.dart';
 import 'package:flutter_application_1/features/training/training_form_screen.dart';

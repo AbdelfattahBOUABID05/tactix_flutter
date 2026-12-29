@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_application_1/core/constants/app_constants.dart';
 import 'package:flutter_application_1/core/state/app_state.dart';
@@ -12,21 +12,25 @@ import 'package:flutter_application_1/features/profile/profile_screen.dart';
 import 'package:flutter_application_1/features/training/training_screen.dart';
 import 'package:flutter_application_1/navigation/bottom_navbar.dart';
 
-void main() {
-  runApp(const TactixApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final appState = await TactixAppState.load();
+  runApp(TactixApp(appState: appState));
 }
 
 enum AuthStage { login, register }
 
 class TactixApp extends StatefulWidget {
-  const TactixApp({super.key});
+  const TactixApp({super.key, this.appState});
+
+  final TactixAppState? appState;
 
   @override
   State<TactixApp> createState() => _TactixAppState();
 }
 
 class _TactixAppState extends State<TactixApp> {
-  final TactixAppState _appState = TactixAppState();
+  late final TactixAppState _appState = widget.appState ?? TactixAppState();
   AuthStage _authStage = AuthStage.login;
 
   @override

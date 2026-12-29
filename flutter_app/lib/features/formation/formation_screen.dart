@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_application_1/core/state/app_state.dart';
 import 'package:flutter_application_1/features/formation/widgets/bench_panel.dart';
@@ -187,15 +187,13 @@ class _FormationScreenState extends State<FormationScreen> {
                                   _selectedPositionId = null;
                                 });
                               },
-                              onDeleted: savedFormation.isPreset
-                                  ? null
-                                  : () {
-                                      state.deleteSavedFormation(savedFormation.id);
-                                      setState(() {
-                                        _selectedBenchPlayerId = null;
-                                        _selectedPositionId = null;
-                                      });
-                                    },
+                              onDeleted: () {
+                                state.deleteSavedFormation(savedFormation.id);
+                                setState(() {
+                                  _selectedBenchPlayerId = null;
+                                  _selectedPositionId = null;
+                                });
+                              },
                             ),
                         ],
                       ),

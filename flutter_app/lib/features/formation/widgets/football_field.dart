@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_application_1/features/formation/widgets/opponent_marker.dart';
 import 'package:flutter_application_1/features/formation/widgets/player_marker.dart';

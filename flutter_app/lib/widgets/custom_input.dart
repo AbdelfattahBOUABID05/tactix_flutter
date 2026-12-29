@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CustomInput extends StatelessWidget {
   const CustomInput({
@@ -9,6 +9,7 @@ class CustomInput extends StatelessWidget {
     this.keyboardType,
     this.maxLines = 1,
     this.suffixIcon,
+    this.errorText,
   });
 
   final String label;
@@ -17,6 +18,7 @@ class CustomInput extends StatelessWidget {
   final TextInputType? keyboardType;
   final int maxLines;
   final Widget? suffixIcon;
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +27,11 @@ class CustomInput extends StatelessWidget {
       obscureText: obscureText,
       keyboardType: keyboardType,
       maxLines: maxLines,
-      decoration: InputDecoration(labelText: label, suffixIcon: suffixIcon),
+      decoration: InputDecoration(
+        labelText: label,
+        suffixIcon: suffixIcon,
+        errorText: errorText,
+      ),
     );
   }
 }
