@@ -22,7 +22,7 @@ class SupabaseApiClient implements ApiClient {
       if (user == null) {
         throw const AuthApiException('Invalid login credentials');
       }
-      return _loadUser(user);
+      return await _loadUser(user);
     } on AuthApiException {
       rethrow;
     } on AuthException catch (error) {
@@ -66,7 +66,7 @@ class SupabaseApiClient implements ApiClient {
     final session = _client.auth.currentSession;
     final user = _client.auth.currentUser;
     if (session == null || user == null) return null;
-    return _loadUser(user);
+    return await _loadUser(user);
   }
 
   @override
