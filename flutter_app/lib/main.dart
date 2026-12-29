@@ -1,4 +1,3 @@
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_application_1/core/constants/app_constants.dart';
@@ -75,11 +74,7 @@ class _LocalizedMaterialApp extends StatelessWidget {
         title: AppConstants.appName,
         locale: Locale(appState.language.code),
         supportedLocales: const <Locale>[Locale('fr'), Locale('en')],
-        localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         theme: AppTheme.buildTheme(),
         home: _AppContent(
           authStage: authStage,
