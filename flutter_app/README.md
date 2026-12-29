@@ -12,12 +12,12 @@ authentication tokens are not written to the local app-state storage.
    This creates `public.teams`, `public.profiles`, row-level security policies,
    and the trigger that creates a profile after Auth sign-up.
 3. In **Authentication > Providers > Email**, enable email/password sign-up.
-   Email confirmation can stay enabled; the register screen then asks the user
-   to confirm their email. Disable it only if immediate sign-in after sign-up is
-   your chosen product behavior.
-4. Create any teams you want to use. The optional Team ID in the register form
-   is a UUID of an existing team; invalid or unknown IDs are ignored by the
-   profile trigger rather than blocking account creation.
+   Email confirmation stays enabled; the register screen asks the user to
+   confirm their email. Public passwords must contain at least 8 characters.
+4. Public registration always creates a coach profile without a team. The form
+   does not accept role or team IDs, and the database trigger ignores any such
+   Auth metadata. Role and team assignment must be performed by an
+   administrator/service-role backend operation.
 
 The Flutter SDK calls Supabase Auth (`/auth/v1/signup`,
 `/auth/v1/token?grant_type=password`, and `/auth/v1/logout`) and reads the

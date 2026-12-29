@@ -19,8 +19,6 @@ class RegisterScreen extends StatefulWidget {
     String name,
     String email,
     String password,
-    String role,
-    String? teamId,
   ) onRegister;
   final VoidCallback onBackToLogin;
 
@@ -32,8 +30,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _teamIdController = TextEditingController();
-  String _role = 'coach';
   bool _isLoading = false;
   String? _errorMessage;
   String? _infoMessage;
@@ -43,7 +39,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
-    _teamIdController.dispose();
     super.dispose();
   }
 
@@ -53,17 +48,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
     final password = _passwordController.text;
-    final teamId = _role == 'coach' && _teamIdController.text.trim().isNotEmpty
-        ? _teamIdController.text.trim()
-        : null;
 
     String? validationError;
     if (name.isEmpty) {
       validationError = 'Please enter your name';
     } else if (!RegExp(r'^[^@\s]+@[^@\s]+$').hasMatch(email)) {
       validationError = 'Enter a valid email address';
-    } else if (password.length < 6) {
-      validationError = 'Password must be at least 6 characters';
+    } else if (password.length < 8) {
+      validationError = 'Password must be at least 8 characters';
     }
 
     if (validationError != null) {
@@ -81,13 +73,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     });
 
     try {
-      final result = await widget.onRegister(
-        name,
-        email,
-        password,
-        _role,
-        teamId,
-      );
+      final result = await widget.onRegister(name, email, password);
       if (!mounted) return;
       if (result.requiresEmailConfirmation) {
         setState(() {
@@ -148,34 +134,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         controller: _passwordController,
                         obscureText: true,
                       ),
-                      const SizedBox(height: 16),
-                      DropdownButtonFormField<String>(
-                        initialValue: _role,
-                        decoration: InputDecoration(
-                          labelText: 'Role'.tr(context),
-                        ),
-                        items: <DropdownMenuItem<String>>[
-                          DropdownMenuItem(
-                            value: 'admin',
-                            child: Text('admin'.tr(context)),
-                          ),
-                          DropdownMenuItem(
-                            value: 'coach',
-                            child: Text('coach'.tr(context)),
-                          ),
-                        ],
-                        onChanged: _isLoading
-                            ? null
-                            : (value) =>
-                                setState(() => _role = value ?? 'coach'),
-                      ),
-                      if (_role == 'coach') ...[
-                        const SizedBox(height: 16),
-                        CustomInput(
-                          label: 'Team ID',
-                          controller: _teamIdController,
-                        ),
-                      ],
                       if (_errorMessage != null) ...[
                         const SizedBox(height: 16),
                         Text(

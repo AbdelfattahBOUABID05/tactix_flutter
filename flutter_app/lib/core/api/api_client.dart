@@ -48,8 +48,6 @@ abstract interface class ApiClient {
     required String name,
     required String email,
     required String password,
-    required String role,
-    String? teamId,
   });
 
   /// Returns the restored user, or null when there is no saved session.
@@ -84,8 +82,6 @@ class UnconfiguredApiClient implements ApiClient {
     required String name,
     required String email,
     required String password,
-    required String role,
-    String? teamId,
   }) async {
     throw AuthApiException(message);
   }
@@ -118,8 +114,9 @@ String authErrorMessage(Object error) {
       message.contains('already exists')) {
     return 'User already registered';
   }
-  if (message.contains('at least 6 characters')) {
-    return 'Password should be at least 6 characters';
+  if (message.contains('at least 6 characters') ||
+      message.contains('at least 8 characters')) {
+    return 'Password should be at least 8 characters';
   }
   return 'Authentication failed. Please try again.';
 }

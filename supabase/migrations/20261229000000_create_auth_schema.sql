@@ -1,4 +1,6 @@
 -- Tactix authentication profiles and optional team membership.
+-- Public sign-up always creates a coach without a team. Role and team
+-- assignment are restricted to service-role/admin backend operations.
 -- Run this migration in the Supabase SQL editor or with `supabase db push`.
 
 create table if not exists public.teams (
@@ -21,8 +23,8 @@ alter table public.profiles enable row level security;
 
 create index if not exists profiles_team_id_idx on public.profiles(team_id);
 
--- A user can read and edit only their own profile. There is deliberately no
--- public insert policy: the security-definer trigger creates profile rows.
+-- A user can read only their own profile. There is deliberately no public
+-- insert policy: the security-definer trigger creates profile rows.
 drop policy if exists "Users can view their own profile" on public.profiles;
 create policy "Users can view their own profile"
 on public.profiles for select to authenticated
@@ -47,28 +49,15 @@ using (
   )
 );
 
+-- Ignore role/team metadata from Auth sign-up. Even a direct API call cannot
+-- create an administrator or assign a team through public registration.
 create or replace function public.handle_new_tactix_user()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
 as $$
-declare
-  requested_team_id uuid;
 begin
-  -- Invalid optional metadata must not prevent the Auth user being created.
-  begin
-    requested_team_id := nullif(new.raw_user_meta_data ->> 'team_id', '')::uuid;
-  exception when invalid_text_representation then
-    requested_team_id := null;
-  end;
-
-  if requested_team_id is not null and not exists (
-    select 1 from public.teams where teams.id = requested_team_id
-  ) then
-    requested_team_id := null;
-  end if;
-
   insert into public.profiles (id, name, role, team_id)
   values (
     new.id,
@@ -77,11 +66,8 @@ begin
       nullif(split_part(coalesce(new.email, ''), '@', 1), ''),
       'Tactix user'
     ),
-    case
-      when new.raw_user_meta_data ->> 'role' = 'admin' then 'admin'
-      else 'coach'
-    end,
-    requested_team_id
+    'coach',
+    null
   )
   on conflict (id) do nothing;
 
@@ -94,15 +80,24 @@ create trigger on_auth_user_created
 after insert on auth.users
 for each row execute procedure public.handle_new_tactix_user();
 
--- Keep updated_at useful for future profile editing without granting access to
--- auth.users or any service-role credentials to the Flutter app.
+-- Keep updated_at useful while preventing authenticated users from changing
+-- ownership, role, or team membership. Service-role/postgres updates are allowed.
 create or replace function public.set_tactix_profile_updated_at()
 returns trigger
 language plpgsql
+security definer
 set search_path = ''
 as $$
 begin
-  new.updated_at = now();
+  if (select auth.uid()) is not null and (
+    new.id is distinct from old.id or
+    new.role is distinct from old.role or
+    new.team_id is distinct from old.team_id
+  ) then
+    raise exception 'profile id, role and team_id are managed by an administrator';
+  end if;
+
+  new.updated_at := now();
   return new;
 end;
 $$;
@@ -111,3 +106,13 @@ drop trigger if exists set_tactix_profile_updated_at on public.profiles;
 create trigger set_tactix_profile_updated_at
 before update on public.profiles
 for each row execute procedure public.set_tactix_profile_updated_at();
+
+-- Defense in depth: authenticated users can read profiles and update only
+-- their name. They cannot insert/delete profiles or modify teams directly.
+revoke all privileges on public.profiles from anon;
+revoke all privileges on public.teams from anon;
+revoke all privileges on public.profiles from authenticated;
+revoke all privileges on public.teams from authenticated;
+grant select on public.profiles to authenticated;
+grant update (name) on public.profiles to authenticated;
+grant select on public.teams to authenticated;

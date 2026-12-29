@@ -38,12 +38,10 @@ class FakeApiClient implements ApiClient {
     required String name,
     required String email,
     required String password,
-    required String role,
-    String? teamId,
   }) async {
     final result = registrationResult ??
         AuthRegistrationResult(
-          user: AuthUser(id: 'user-1', email: email, name: name, role: role),
+          user: AuthUser(id: 'user-1', email: email, name: name),
         );
     currentUser = result.user;
     return result;
@@ -105,8 +103,7 @@ void main() {
     final result = await state.register(
       name: 'New Coach',
       email: 'new@example.test',
-      password: 'secret',
-      role: 'coach',
+      password: 'secret123',
     );
 
     expect(result.requiresEmailConfirmation, isTrue);

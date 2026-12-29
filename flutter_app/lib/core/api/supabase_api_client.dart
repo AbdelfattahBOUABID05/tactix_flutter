@@ -36,19 +36,14 @@ class SupabaseApiClient implements ApiClient {
     required String name,
     required String email,
     required String password,
-    required String role,
-    String? teamId,
   }) async {
     try {
+      // Public sign-up never accepts a role or team from the client. The
+      // database trigger also enforces coach/null for every new profile.
       final response = await _client.auth.signUp(
         email: email.trim(),
         password: password,
-        data: <String, dynamic>{
-          'name': name.trim(),
-          'role': role,
-          if (teamId != null && teamId.trim().isNotEmpty)
-            'team_id': teamId.trim(),
-        },
+        data: <String, dynamic>{'name': name.trim()},
       );
 
       final user = response.user;
@@ -89,9 +84,8 @@ class SupabaseApiClient implements ApiClient {
 
   Future<AuthUser> _loadUser(User user) async {
     var name = _metadata(user.userMetadata, 'name');
-    var role = _metadata(user.userMetadata, 'role');
-    var teamId = _metadata(user.userMetadata, 'team_id') ??
-        _metadata(user.userMetadata, 'teamId');
+    var role = 'coach';
+    String? teamId;
 
     try {
       final profile = await _client
@@ -102,7 +96,7 @@ class SupabaseApiClient implements ApiClient {
       if (profile != null) {
         name = _nonEmpty(profile['name']) ?? name;
         role = _nonEmpty(profile['role']) ?? role;
-        teamId = _nonEmpty(profile['team_id']) ?? teamId;
+        teamId = _nonEmpty(profile['team_id']);
       }
     } on PostgrestException {
       // Auth metadata remains usable until the SQL migration is applied.
@@ -118,14 +112,13 @@ class SupabaseApiClient implements ApiClient {
   }
 
   AuthUser _userFromMetadata(User user) {
-    final role = _metadata(user.userMetadata, 'role');
     return AuthUser(
       id: user.id,
       email: user.email ?? '',
       name: _metadata(user.userMetadata, 'name') ?? _fallbackName(user),
-      role: role == 'admin' ? 'admin' : 'coach',
-      teamId: _metadata(user.userMetadata, 'team_id') ??
-          _metadata(user.userMetadata, 'teamId'),
+      // Never trust role or team metadata supplied during sign-up.
+      role: 'coach',
+      teamId: null,
     );
   }
 
@@ -161,9 +154,10 @@ class SupabaseApiClient implements ApiClient {
         normalized.contains('already exists')) {
       return const AuthApiException('User already registered');
     }
-    if (normalized.contains('at least 6 characters')) {
+    if (normalized.contains('at least 6 characters') ||
+        normalized.contains('at least 8 characters')) {
       return const AuthApiException(
-        'Password should be at least 6 characters',
+        'Password should be at least 8 characters',
       );
     }
     return AuthApiException(

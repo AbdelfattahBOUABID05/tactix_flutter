@@ -155,14 +155,11 @@ class _AppContent extends StatelessWidget {
             errorMessage: appState.authError,
           )
         : RegisterScreen(
-            onRegister: (name, email, password, role, teamId) =>
-                appState.register(
-                  name: name,
-                  email: email,
-                  password: password,
-                  role: role,
-                  teamId: teamId,
-                ),
+            onRegister: (name, email, password) => appState.register(
+              name: name,
+              email: email,
+              password: password,
+            ),
             onBackToLogin: () => onChangeAuthStage(AuthStage.login),
           );
   }

@@ -408,15 +408,11 @@ class TactixAppState extends ChangeNotifier {
     required String name,
     required String email,
     required String password,
-    required String role,
-    String? teamId,
   }) async {
     final result = await _requiredApiClient.register(
       name: name,
       email: email,
       password: password,
-      role: role,
-      teamId: teamId,
     );
     final user = result.user;
     if (user != null) _applyAuthUser(user);
