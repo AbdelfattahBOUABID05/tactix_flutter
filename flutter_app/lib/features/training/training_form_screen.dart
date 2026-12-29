@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_application_1/core/l10n/app_localizations.dart';
 import 'package:flutter_application_1/models/training.dart';
 import 'package:flutter_application_1/widgets/custom_button.dart';
+import 'package:flutter_application_1/widgets/language_switch_button.dart';
 
 class TrainingFormScreen extends StatefulWidget {
   const TrainingFormScreen({super.key, this.session});
@@ -52,17 +54,17 @@ class _TrainingFormScreenState extends State<TrainingFormScreen> {
     return '$day/$month/${date.year}';
   }
 
-  static String? _requiredValidator(String? value) {
+  String? _requiredValidator(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'This field is required';
+      return 'This field is required'.tr(context);
     }
     return null;
   }
 
-  static String? _durationValidator(String? value) {
+  String? _durationValidator(String? value) {
     final duration = int.tryParse(value?.trim() ?? '');
     if (duration == null || duration <= 0) {
-      return 'Enter a positive duration';
+      return 'Enter a positive duration'.tr(context);
     }
     return null;
   }
@@ -104,7 +106,12 @@ class _TrainingFormScreenState extends State<TrainingFormScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEditing ? 'Edit Training Session' : 'Add Training Session'),
+        title: Text(
+          (isEditing ? 'Edit Training Session' : 'Add Training Session').tr(
+            context,
+          ),
+        ),
+        actions: const <Widget>[LanguageSwitchButton()],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -119,14 +126,18 @@ class _TrainingFormScreenState extends State<TrainingFormScreen> {
                   children: [
                     TextFormField(
                       controller: _titleController,
-                      decoration: const InputDecoration(labelText: 'Title'),
+                      decoration: InputDecoration(
+                        labelText: 'Title'.tr(context),
+                      ),
                       textCapitalization: TextCapitalization.sentences,
                       validator: _requiredValidator,
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _focusAreaController,
-                      decoration: const InputDecoration(labelText: 'Focus area'),
+                      decoration: InputDecoration(
+                        labelText: 'Focus area'.tr(context),
+                      ),
                       textCapitalization: TextCapitalization.sentences,
                       validator: _requiredValidator,
                     ),
@@ -135,23 +146,25 @@ class _TrainingFormScreenState extends State<TrainingFormScreen> {
                       controller: _dateController,
                       readOnly: true,
                       onTap: () => _pickDate(),
-                      decoration: const InputDecoration(
-                        labelText: 'Date',
-                        suffixIcon: Icon(Icons.calendar_today_outlined),
+                      decoration: InputDecoration(
+                        labelText: 'Date'.tr(context),
+                        suffixIcon: const Icon(Icons.calendar_today_outlined),
                       ),
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _durationController,
-                      decoration: const InputDecoration(labelText: 'Duration (minutes)'),
+                      decoration: InputDecoration(
+                        labelText: 'Duration (minutes)'.tr(context),
+                      ),
                       keyboardType: TextInputType.number,
                       validator: _durationValidator,
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _descriptionController,
-                      decoration: const InputDecoration(
-                        labelText: 'Description (optional)',
+                      decoration: InputDecoration(
+                        labelText: 'Description (optional)'.tr(context),
                       ),
                       maxLines: 4,
                       textCapitalization: TextCapitalization.sentences,

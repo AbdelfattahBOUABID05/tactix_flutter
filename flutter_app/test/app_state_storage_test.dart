@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:flutter_application_1/core/l10n/app_language.dart';
 import 'package:flutter_application_1/core/state/app_state.dart';
 import 'package:flutter_application_1/core/state/app_state_data.dart';
 
@@ -35,6 +36,11 @@ void main() {
       restoredData.trainingSessions.first.date,
       state.trainingSessions.first.date,
     );
+    expect(restoredData.language, AppLanguage.french);
+
+    state.setLanguage(AppLanguage.english);
+    await storage.write(state.snapshot);
+    expect((await storage.read())!.language, AppLanguage.english);
 
     await storage.write(AppStateData.empty());
     final empty = await storage.read();

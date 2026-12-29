@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_application_1/core/l10n/app_localizations.dart';
 import 'package:flutter_application_1/core/state/app_state.dart';
 import 'package:flutter_application_1/widgets/custom_button.dart';
 import 'package:flutter_application_1/widgets/custom_input.dart';
@@ -54,9 +55,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Coach profile', style: Theme.of(context).textTheme.headlineSmall),
+                        Text(
+                          'Coach profile'.tr(context),
+                          style: Theme.of(context).textTheme.headlineSmall,
+                        ),
                         const SizedBox(height: 4),
-                        const Text('Frontend-only profile management for now.'),
+                        Text('Frontend-only profile management for now.'.tr(context)),
                       ],
                     ),
                   ),
@@ -79,7 +83,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           email: _emailController!.text.trim(),
                         );
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Profile updated locally.')),
+                          SnackBar(
+                            content: Text('Profile updated locally.'.tr(context)),
+                          ),
                         );
                       },
                     ),

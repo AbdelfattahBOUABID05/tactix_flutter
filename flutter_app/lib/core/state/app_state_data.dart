@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter_application_1/core/l10n/app_language.dart';
 import 'package:flutter_application_1/models/formation.dart';
 import 'package:flutter_application_1/models/match.dart';
 import 'package:flutter_application_1/models/opponent_player.dart';
@@ -20,6 +21,7 @@ class AppStateData {
     required this.coachName,
     required this.coachEmail,
     this.profilePhoto,
+    this.language = AppLanguage.french,
   });
 
   factory AppStateData.empty() => const AppStateData(
@@ -42,6 +44,7 @@ class AppStateData {
   final String coachName;
   final String coachEmail;
   final String? profilePhoto;
+  final AppLanguage language;
 
   factory AppStateData.fromJson(Map<String, dynamic> json) {
     try {
@@ -63,6 +66,7 @@ class AppStateData {
         coachName: json['coachName'] as String? ?? '',
         coachEmail: json['coachEmail'] as String? ?? '',
         profilePhoto: json['profilePhoto'] as String?,
+        language: AppLanguage.fromCode(json['language'] as String?),
       );
     } on FormatException {
       rethrow;
@@ -91,6 +95,7 @@ class AppStateData {
     'coachName': coachName,
     'coachEmail': coachEmail,
     'profilePhoto': profilePhoto,
+    'language': language.code,
   };
 
   static List<T> _list<T>(

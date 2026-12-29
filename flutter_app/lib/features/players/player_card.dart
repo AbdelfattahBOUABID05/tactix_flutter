@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_application_1/core/l10n/app_localizations.dart';
 import 'package:flutter_application_1/models/player.dart';
 
 class PlayerCard extends StatelessWidget {
@@ -20,12 +21,20 @@ class PlayerCard extends StatelessWidget {
       child: ListTile(
         leading: CircleAvatar(child: Text('${player.jerseyNumber}')),
         title: Text(player.name),
-        subtitle: Text(player.position.label),
+        subtitle: Text(player.position.label.tr(context)),
         trailing: Wrap(
           spacing: 8,
           children: [
-            IconButton(onPressed: onEdit, icon: const Icon(Icons.edit_outlined)),
-            IconButton(onPressed: onDelete, icon: const Icon(Icons.delete_outline)),
+            IconButton(
+              tooltip: 'Edit player'.tr(context),
+              onPressed: onEdit,
+              icon: const Icon(Icons.edit_outlined),
+            ),
+            IconButton(
+              tooltip: 'Delete player'.tr(context),
+              onPressed: onDelete,
+              icon: const Icon(Icons.delete_outline),
+            ),
           ],
         ),
       ),

@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_application_1/core/l10n/app_localizations.dart';
 import 'package:flutter_application_1/widgets/custom_button.dart';
 import 'package:flutter_application_1/widgets/custom_input.dart';
+import 'package:flutter_application_1/widgets/language_switch_button.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
@@ -31,6 +33,10 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        title: const Text('Tactix'),
+        actions: const <Widget>[LanguageSwitchButton()],
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -44,14 +50,20 @@ class _LoginScreenState extends State<LoginScreen> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Tactix', style: Theme.of(context).textTheme.headlineMedium),
+                      Text(
+                        'Tactix',
+                        style: Theme.of(context).textTheme.headlineMedium,
+                      ),
                       const SizedBox(height: 8),
                       Text(
-                        'Continue to the coaching board',
+                        'Continue to the coaching board'.tr(context),
                         style: Theme.of(context).textTheme.bodyLarge,
                       ),
                       const SizedBox(height: 24),
-                      CustomInput(label: 'Email', controller: _emailController),
+                      CustomInput(
+                        label: 'Email',
+                        controller: _emailController,
+                      ),
                       const SizedBox(height: 16),
                       CustomInput(
                         label: 'Password',
@@ -72,7 +84,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         alignment: Alignment.centerRight,
                         child: TextButton(
                           onPressed: widget.onOpenRegister,
-                          child: const Text('Create account'),
+                          child: Text('Create account'.tr(context)),
                         ),
                       ),
                     ],

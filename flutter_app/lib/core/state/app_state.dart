@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_application_1/core/l10n/app_language.dart';
 import 'package:flutter_application_1/core/state/app_state_data.dart';
 import 'package:flutter_application_1/models/formation.dart';
 import 'package:flutter_application_1/models/match.dart';
@@ -55,6 +56,7 @@ class TactixAppState extends ChangeNotifier {
     state._coachName = data.coachName;
     state._coachEmail = data.coachEmail;
     state._profilePhoto = data.profilePhoto;
+    state._language = data.language;
 
     if (data.formations.isEmpty) {
       state._formation = _emptyFormation;
@@ -120,6 +122,7 @@ class TactixAppState extends ChangeNotifier {
     coachName: _coachName,
     coachEmail: _coachEmail,
     profilePhoto: _profilePhoto,
+    language: _language,
   );
 
   Future<void> save() async {
@@ -152,6 +155,7 @@ class TactixAppState extends ChangeNotifier {
   }
 
   bool _isAuthenticated = true;
+  AppLanguage _language = AppLanguage.french;
   String _coachName = 'Coach Karim';
   String _coachEmail = 'coach@tactix.app';
   String? _profilePhoto;
@@ -212,6 +216,7 @@ class TactixAppState extends ChangeNotifier {
   final List<MatchRecord> _matches = <MatchRecord>[];
 
   bool get isAuthenticated => _isAuthenticated;
+  AppLanguage get language => _language;
   String get coachName => _coachName;
   String get coachEmail => _coachEmail;
   String? get profilePhoto => _profilePhoto;
@@ -313,6 +318,16 @@ class TactixAppState extends ChangeNotifier {
       if (formation.id == formationId) return formation;
     }
     return null;
+  }
+
+  void setLanguage(AppLanguage language) {
+    if (_language == language) return;
+    _language = language;
+    notifyListeners();
+  }
+
+  void toggleLanguage() {
+    setLanguage(_language.opposite);
   }
 
   void login(String email, String password) {

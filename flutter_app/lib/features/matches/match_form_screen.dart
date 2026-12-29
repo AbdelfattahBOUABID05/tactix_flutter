@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_application_1/core/l10n/app_localizations.dart';
 import 'package:flutter_application_1/core/state/app_state.dart';
 import 'package:flutter_application_1/models/formation.dart';
 import 'package:flutter_application_1/models/match.dart';
 import 'package:flutter_application_1/models/match_validation.dart';
 import 'package:flutter_application_1/models/player.dart';
 import 'package:flutter_application_1/widgets/custom_button.dart';
+import 'package:flutter_application_1/widgets/language_switch_button.dart';
 
 class MatchFormScreen extends StatefulWidget {
   const MatchFormScreen({super.key, this.match});
@@ -74,8 +76,11 @@ class _MatchFormScreenState extends State<MatchFormScreen> {
     return '$day/$month/${date.year}';
   }
 
-  static String? _scoreValidator(String? value) {
-    return MatchValidation.scoreError(int.tryParse(value?.trim() ?? ''));
+  String? _scoreValidator(String? value) {
+    final error = MatchValidation.scoreError(
+      int.tryParse(value?.trim() ?? ''),
+    );
+    return error?.tr(context);
   }
 
   Future<void> _pickDate() async {
@@ -107,7 +112,7 @@ class _MatchFormScreenState extends State<MatchFormScreen> {
       items.add(
         DropdownMenuItem<String>(
           value: formation.id,
-          child: Text(formation.name),
+          child: Text(formation.name.tr(context)),
         ),
       );
     }
@@ -117,7 +122,12 @@ class _MatchFormScreenState extends State<MatchFormScreen> {
       items.add(
         DropdownMenuItem<String>(
           value: snapshot.id,
-          child: Text('${snapshot.name} (match copy)'),
+          child: Text(
+            '{name} (match copy)'.tr(
+              context,
+              <String, String>{'name': snapshot.name.tr(context)},
+            ),
+          ),
         ),
       );
     }
@@ -127,17 +137,17 @@ class _MatchFormScreenState extends State<MatchFormScreen> {
           value: _selectedFormationId,
           child: Text(
             _selectedFormationId.isEmpty
-                ? 'No saved formation'
-                : 'Selected formation',
+                ? 'No saved formation'.tr(context)
+                : 'Selected formation'.tr(context),
           ),
         ),
       );
     }
     if (items.isEmpty) {
       items.add(
-        const DropdownMenuItem<String>(
+        DropdownMenuItem<String>(
           value: '',
-          child: Text('No saved formation'),
+          child: Text('No saved formation'.tr(context)),
         ),
       );
     }
@@ -218,7 +228,10 @@ class _MatchFormScreenState extends State<MatchFormScreen> {
     final availablePlayers = _availablePlayers(appState);
 
     return Scaffold(
-      appBar: AppBar(title: Text(isEditing ? 'Edit Match' : 'Add Match')),
+      appBar: AppBar(
+        title: Text((isEditing ? 'Edit Match' : 'Add Match').tr(context)),
+        actions: const <Widget>[LanguageSwitchButton()],
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -232,29 +245,33 @@ class _MatchFormScreenState extends State<MatchFormScreen> {
                   children: [
                     TextFormField(
                       controller: _opponentController,
-                      decoration: const InputDecoration(labelText: 'Opponent'),
+                      decoration: InputDecoration(
+                        labelText: 'Opponent'.tr(context),
+                      ),
                       validator: (value) =>
-                          MatchValidation.opponentError(value ?? ''),
+                          MatchValidation.opponentError(value ?? '')?.tr(context),
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _dateController,
                       readOnly: true,
                       onTap: _pickDate,
-                      decoration: const InputDecoration(
-                        labelText: 'Date',
-                        suffixIcon: Icon(Icons.calendar_today_outlined),
+                      decoration: InputDecoration(
+                        labelText: 'Date'.tr(context),
+                        suffixIcon: const Icon(Icons.calendar_today_outlined),
                       ),
                     ),
                     const SizedBox(height: 16),
                     DropdownButtonFormField<MatchVenue>(
                       initialValue: _venue,
-                      decoration: const InputDecoration(labelText: 'Venue'),
+                      decoration: InputDecoration(
+                        labelText: 'Venue'.tr(context),
+                      ),
                       items: MatchVenue.values
                           .map(
                             (venue) => DropdownMenuItem<MatchVenue>(
                               value: venue,
-                              child: Text(venue.label),
+                              child: Text(venue.label.tr(context)),
                             ),
                           )
                           .toList(growable: false),
@@ -264,8 +281,8 @@ class _MatchFormScreenState extends State<MatchFormScreen> {
                     const SizedBox(height: 16),
                     DropdownButtonFormField<String>(
                       initialValue: _selectedFormationId,
-                      decoration: const InputDecoration(
-                        labelText: 'Saved formation',
+                      decoration: InputDecoration(
+                        labelText: 'Saved formation'.tr(context),
                       ),
                       items: _formationItems(appState),
                       onChanged: (value) =>
@@ -273,12 +290,14 @@ class _MatchFormScreenState extends State<MatchFormScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'The selected formation is copied into this match.',
+                      'The selected formation is copied into this match.'.tr(
+                        context,
+                      ),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 20),
                     Text(
-                      'Result (after match)',
+                      'Result (after match)'.tr(context),
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 12),
@@ -288,8 +307,8 @@ class _MatchFormScreenState extends State<MatchFormScreen> {
                           child: TextFormField(
                             controller: _teamGoalsController,
                             keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(
-                              labelText: 'Tactix goals',
+                            decoration: InputDecoration(
+                              labelText: 'Tactix goals'.tr(context),
                             ),
                             validator: _scoreValidator,
                           ),
@@ -299,8 +318,8 @@ class _MatchFormScreenState extends State<MatchFormScreen> {
                           child: TextFormField(
                             controller: _opponentGoalsController,
                             keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(
-                              labelText: 'Opponent goals',
+                            decoration: InputDecoration(
+                              labelText: 'Opponent goals'.tr(context),
                             ),
                             validator: _scoreValidator,
                           ),
@@ -309,12 +328,12 @@ class _MatchFormScreenState extends State<MatchFormScreen> {
                     ),
                     const SizedBox(height: 20),
                     Text(
-                      'Scorers (your players)',
+                      'Scorers (your players)'.tr(context),
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 8),
                     if (availablePlayers.isEmpty)
-                      const Text('No players available'),
+                      Text('No players available'.tr(context)),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,

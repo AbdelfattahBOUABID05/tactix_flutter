@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_application_1/core/l10n/app_localizations.dart';
 import 'package:flutter_application_1/core/state/app_state.dart';
 import 'package:flutter_application_1/features/matches/match_form_screen.dart';
 import 'package:flutter_application_1/models/match.dart';
+import 'package:flutter_application_1/widgets/language_switch_button.dart';
 
 class MatchesScreen extends StatelessWidget {
   const MatchesScreen({super.key});
@@ -28,16 +30,21 @@ class MatchesScreen extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete match'),
-        content: Text('Delete the match against ${match.opponent}?'),
+        title: Text('Delete match'.tr(dialogContext)),
+        content: Text(
+          'Delete the match against {opponent}?'.tr(
+            dialogContext,
+            <String, String>{'opponent': match.opponent},
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text('Cancel'.tr(dialogContext)),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Delete'),
+            child: Text('Delete'.tr(dialogContext)),
           ),
         ],
       ),
@@ -45,11 +52,15 @@ class MatchesScreen extends StatelessWidget {
     if (confirmed ?? false) appState.deleteMatch(match.id);
   }
 
-  String _scorersLabel(TactixAppState appState, MatchRecord match) {
-    if (match.scorerPlayerIds.isEmpty) return 'No scorers';
+  String _scorersLabel(
+    BuildContext context,
+    TactixAppState appState,
+    MatchRecord match,
+  ) {
+    if (match.scorerPlayerIds.isEmpty) return 'No scorers'.tr(context);
     final names = match.scorerPlayerIds.map((playerId) {
       final player = appState.matchPlayer(match, playerId);
-      if (player == null) return 'Unknown player';
+      if (player == null) return 'Unknown player'.tr(context);
       return '${player.name} ${player.numberLabel}';
     });
     return names.join(', ');
@@ -61,7 +72,10 @@ class MatchesScreen extends StatelessWidget {
     final matches = appState.matches;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Matches')),
+      appBar: AppBar(
+        title: Text('Matches'.tr(context)),
+        actions: const <Widget>[LanguageSwitchButton()],
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -75,23 +89,24 @@ class MatchesScreen extends StatelessWidget {
                 runSpacing: 12,
                 children: [
                   Text(
-                    'Matches',
+                    'Matches'.tr(context),
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   FilledButton.icon(
                     onPressed: () => _openForm(context),
                     icon: const Icon(Icons.add_circle_outline),
-                    label: const Text('Add Match'),
+                    label: Text('Add Match'.tr(context)),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
               Expanded(
                 child: matches.isEmpty
-                    ? const Center(child: Text('No matches yet'))
+                    ? Center(child: Text('No matches yet'.tr(context)))
                     : ListView.separated(
                         itemCount: matches.length,
-                        separatorBuilder: (context, index) => const SizedBox(height: 10),
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 10),
                         itemBuilder: (context, index) {
                           final match = matches[index];
                           return Card(
@@ -111,25 +126,25 @@ class MatchesScreen extends StatelessWidget {
                                           children: [
                                             Text(
                                               match.opponent,
-                                              style: Theme.of(
-                                                context,
-                                              ).textTheme.titleMedium,
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .titleMedium,
                                             ),
                                             const SizedBox(height: 4),
                                             Text(
-                                              '${match.dateLabel} • ${match.venue.label}',
+                                              '${match.dateLabel} • ${match.venue.label.tr(context)}',
                                             ),
                                           ],
                                         ),
                                       ),
                                       IconButton(
-                                        tooltip: 'Edit match',
+                                        tooltip: 'Edit match'.tr(context),
                                         onPressed: () =>
                                             _openForm(context, match: match),
                                         icon: const Icon(Icons.edit_outlined),
                                       ),
                                       IconButton(
-                                        tooltip: 'Delete match',
+                                        tooltip: 'Delete match'.tr(context),
                                         onPressed: () =>
                                             _deleteMatch(context, match),
                                         icon: const Icon(Icons.delete_outline),
@@ -137,12 +152,36 @@ class MatchesScreen extends StatelessWidget {
                                     ],
                                   ),
                                   const SizedBox(height: 8),
-                                  Text('Result: ${match.resultLabel}'),
                                   Text(
-                                    'Formation: ${match.formationSnapshot.name}',
+                                    'Result: {result}'.tr(
+                                      context,
+                                      <String, String>{
+                                        'result': match.resultLabel,
+                                      },
+                                    ),
                                   ),
                                   Text(
-                                    'Scorers: ${_scorersLabel(appState, match)}',
+                                    'Formation: {name}'.tr(
+                                      context,
+                                      <String, String>{
+                                        'name':
+                                            match.formationSnapshot.name.tr(
+                                              context,
+                                            ),
+                                      },
+                                    ),
+                                  ),
+                                  Text(
+                                    'Scorers: {names}'.tr(
+                                      context,
+                                      <String, String>{
+                                        'names': _scorersLabel(
+                                          context,
+                                          appState,
+                                          match,
+                                        ),
+                                      },
+                                    ),
                                   ),
                                 ],
                               ),
