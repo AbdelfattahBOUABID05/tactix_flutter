@@ -1,3 +1,4 @@
+import 'package:flutter_application_1/models/opponent_player.dart';
 import 'package:flutter_application_1/models/player_position.dart';
 
 class Formation {
@@ -7,6 +8,7 @@ class Formation {
     required this.schemeId,
     required this.positions,
     this.isPreset = true,
+    this.opponentPlayers = const <OpponentPlayer>[],
   });
 
   final String id;
@@ -14,6 +16,7 @@ class Formation {
   final String schemeId;
   final List<PlayerPosition> positions;
   final bool isPreset;
+  final List<OpponentPlayer> opponentPlayers;
 
   PlayerPosition? findPosition(String id) {
     for (final position in positions) {
@@ -28,6 +31,7 @@ class Formation {
     String? schemeId,
     List<PlayerPosition>? positions,
     bool? isPreset,
+    List<OpponentPlayer>? opponentPlayers,
   }) {
     return Formation(
       id: id ?? this.id,
@@ -35,6 +39,7 @@ class Formation {
       schemeId: schemeId ?? this.schemeId,
       positions: positions ?? this.positions,
       isPreset: isPreset ?? this.isPreset,
+      opponentPlayers: opponentPlayers ?? this.opponentPlayers,
     );
   }
 

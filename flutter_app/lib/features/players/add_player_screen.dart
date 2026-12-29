@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
 import 'package:flutter_application_1/models/player.dart';
+import 'package:flutter_application_1/models/player_validation.dart';
 import 'package:flutter_application_1/widgets/custom_button.dart';
 import 'package:flutter_application_1/widgets/custom_input.dart';
 
 class AddPlayerScreen extends StatefulWidget {
-  const AddPlayerScreen({super.key});
+  const AddPlayerScreen({super.key, this.existingPlayers = const <Player>[]});
+
+  final List<Player> existingPlayers;
 
   @override
   State<AddPlayerScreen> createState() => _AddPlayerScreenState();
@@ -15,6 +18,29 @@ class _AddPlayerScreenState extends State<AddPlayerScreen> {
   final _nameController = TextEditingController();
   final _numberController = TextEditingController();
   PlayerRole _position = PlayerRole.cm;
+  String? _nameError;
+  String? _numberError;
+
+  void _save() {
+    final nameError = PlayerValidation.nameError(_nameController.text);
+    final numberError = PlayerValidation.jerseyNumberError(
+      _numberController.text,
+      existingPlayers: widget.existingPlayers,
+    );
+    setState(() {
+      _nameError = nameError;
+      _numberError = numberError;
+    });
+    if (nameError != null || numberError != null) return;
+
+    final player = Player(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      name: _nameController.text.trim(),
+      jerseyNumber: int.parse(_numberController.text.trim()),
+      position: _position,
+    );
+    Navigator.of(context).pop(player);
+  }
 
   @override
   void dispose() {
@@ -36,12 +62,17 @@ class _AddPlayerScreenState extends State<AddPlayerScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CustomInput(label: 'Name', controller: _nameController),
+                  CustomInput(
+                    label: 'Name',
+                    controller: _nameController,
+                    errorText: _nameError,
+                  ),
                   const SizedBox(height: 16),
                   CustomInput(
                     label: 'Jersey Number',
                     controller: _numberController,
                     keyboardType: TextInputType.number,
+                    errorText: _numberError,
                   ),
                   const SizedBox(height: 16),
                   DropdownButtonFormField<PlayerRole>(
@@ -53,18 +84,7 @@ class _AddPlayerScreenState extends State<AddPlayerScreen> {
                     onChanged: (value) => setState(() => _position = value ?? PlayerRole.cm),
                   ),
                   const SizedBox(height: 20),
-                  CustomButton(
-                    label: 'Save Player',
-                    onPressed: () {
-                      final player = Player(
-                        id: DateTime.now().microsecondsSinceEpoch.toString(),
-                        name: _nameController.text.trim(),
-                        jerseyNumber: int.tryParse(_numberController.text) ?? 0,
-                        position: _position,
-                      );
-                      Navigator.of(context).pop(player);
-                    },
-                  ),
+                  CustomButton(label: 'Save Player', onPressed: _save),
                 ],
               ),
             ),

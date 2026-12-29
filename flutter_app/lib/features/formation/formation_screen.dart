@@ -187,15 +187,13 @@ class _FormationScreenState extends State<FormationScreen> {
                                   _selectedPositionId = null;
                                 });
                               },
-                              onDeleted: savedFormation.isPreset
-                                  ? null
-                                  : () {
-                                      state.deleteSavedFormation(savedFormation.id);
-                                      setState(() {
-                                        _selectedBenchPlayerId = null;
-                                        _selectedPositionId = null;
-                                      });
-                                    },
+                              onDeleted: () {
+                                state.deleteSavedFormation(savedFormation.id);
+                                setState(() {
+                                  _selectedBenchPlayerId = null;
+                                  _selectedPositionId = null;
+                                });
+                              },
                             ),
                         ],
                       ),

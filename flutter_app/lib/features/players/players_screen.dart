@@ -23,7 +23,9 @@ class PlayersScreen extends StatelessWidget {
             FilledButton.icon(
               onPressed: () async {
                 final player = await Navigator.of(context).push<Player>(
-                  MaterialPageRoute(builder: (_) => const AddPlayerScreen()),
+                  MaterialPageRoute(
+                    builder: (_) => AddPlayerScreen(existingPlayers: state.players),
+                  ),
                 );
                 if (player != null) state.addPlayer(player);
               },
@@ -43,7 +45,12 @@ class PlayersScreen extends StatelessWidget {
                 player: player,
                 onEdit: () async {
                   final updated = await Navigator.of(context).push<Player>(
-                    MaterialPageRoute(builder: (_) => EditPlayerScreen(player: player)),
+                    MaterialPageRoute(
+                      builder: (_) => EditPlayerScreen(
+                        player: player,
+                        existingPlayers: state.players,
+                      ),
+                    ),
                   );
                   if (updated != null) state.updatePlayer(updated);
                 },

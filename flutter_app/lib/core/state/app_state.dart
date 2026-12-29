@@ -1,19 +1,148 @@
 import 'package:flutter/material.dart';
 
+import 'package:flutter_application_1/core/state/app_state_data.dart';
 import 'package:flutter_application_1/models/formation.dart';
 import 'package:flutter_application_1/models/opponent_player.dart';
 import 'package:flutter_application_1/models/player.dart';
 import 'package:flutter_application_1/models/player_position.dart';
+import 'package:flutter_application_1/models/player_validation.dart';
 import 'package:flutter_application_1/models/training.dart';
 
 class TactixAppState extends ChangeNotifier {
   static const double _pitchSnapStep = 0.02;
+  static const Formation _emptyFormation = Formation(
+    id: 'empty',
+    name: 'Empty',
+    schemeId: '4-3-3',
+    positions: <PlayerPosition>[],
+  );
 
-  TactixAppState() {
-    final starterIds = _players.take(11).map((player) => player.id).toList(growable: false);
-    _savedFormations.addAll(Formation.presetSamples(starterIds));
-    _formation = _savedFormations.first;
-    _activeFormationId = _formation.id;
+  TactixAppState({AppStateStorage? storage, bool seedSamples = true})
+    : _storage = storage {
+    if (seedSamples) {
+      final starterIds = _players
+          .take(11)
+          .map((player) => player.id)
+          .toList(growable: false);
+      _savedFormations.addAll(
+        Formation.presetSamples(starterIds).map(
+          (formation) => formation.copyWith(
+            opponentPlayers: List<OpponentPlayer>.of(_opponentPlayers),
+          ),
+        ),
+      );
+      _formation = _savedFormations.first;
+      _activeFormationId = _formation.id;
+    } else {
+      _players.clear();
+      _savedFormations.clear();
+      _opponentPlayers.clear();
+      _trainingSessions.clear();
+    }
+  }
+
+  factory TactixAppState.fromData(
+    AppStateData data, {
+    AppStateStorage? storage,
+  }) {
+    final state = TactixAppState(storage: storage, seedSamples: false);
+    state._players.addAll(data.players);
+    state._savedFormations.addAll(data.formations);
+    state._trainingSessions.addAll(data.trainingSessions);
+    state._coachName = data.coachName;
+    state._coachEmail = data.coachEmail;
+    state._profilePhoto = data.profilePhoto;
+
+    if (data.formations.isEmpty) {
+      state._formation = _emptyFormation;
+      state._activeFormationId = '';
+      state._opponentPlayers.addAll(data.opponentPlayers);
+    } else {
+      final active = state.formationById(data.activeFormationId);
+      state._formation = active ?? data.formations.first;
+      state._activeFormationId = state._formation.id;
+      state._opponentPlayers.addAll(state._formation.opponentPlayers);
+      // Older/local snapshots may only contain the current board opponents.
+      if (state._opponentPlayers.isEmpty && data.opponentPlayers.isNotEmpty) {
+        state._opponentPlayers.addAll(data.opponentPlayers);
+        state._formation = state._formation.copyWith(
+          opponentPlayers: List<OpponentPlayer>.of(data.opponentPlayers),
+        );
+        final index = state._savedFormations.indexWhere(
+          (item) => item.id == state._activeFormationId,
+        );
+        if (index != -1) {
+          state._savedFormations[index] = state._formation;
+        }
+      }
+    }
+    return state;
+  }
+
+  static Future<TactixAppState> load({AppStateStorage? storage}) async {
+    final actualStorage = storage ?? SharedPreferencesAppStateStorage();
+    AppStateData? data;
+    var invalidSavedData = false;
+    try {
+      data = await actualStorage.read();
+    } on FormatException {
+      // Never resurrect first-run samples because of damaged local data.
+      data = AppStateData.empty();
+      invalidSavedData = true;
+    }
+
+    if (data == null) {
+      final state = TactixAppState(storage: actualStorage);
+      await state.save();
+      return state;
+    }
+
+    final state = TactixAppState.fromData(data, storage: actualStorage);
+    if (invalidSavedData) {
+      await state.save();
+    }
+    return state;
+  }
+
+  final AppStateStorage? _storage;
+  Future<void> _pendingSave = Future<void>.value();
+
+  AppStateData get snapshot => AppStateData(
+    players: List<Player>.of(_players),
+    formations: List<Formation>.of(_savedFormations),
+    activeFormationId: _activeFormationId,
+    opponentPlayers: List<OpponentPlayer>.of(_opponentPlayers),
+    trainingSessions: List<Training>.of(_trainingSessions),
+    coachName: _coachName,
+    coachEmail: _coachEmail,
+    profilePhoto: _profilePhoto,
+  );
+
+  Future<void> save() async {
+    final storage = _storage;
+    if (storage != null) {
+      await storage.write(snapshot);
+    }
+  }
+
+  /// Wait for automatic saves scheduled by state changes (useful in tests).
+  Future<void> flush() async {
+    await _pendingSave;
+    await save();
+  }
+
+  @override
+  void notifyListeners() {
+    super.notifyListeners();
+    final storage = _storage;
+    if (storage == null) return;
+    _pendingSave = _pendingSave.then((_) async {
+      try {
+        await storage.write(snapshot);
+      } catch (_) {
+        // A storage failure must not break the in-memory UI.
+      }
+    });
   }
 
   bool _isAuthenticated = true;
@@ -129,11 +258,14 @@ class TactixAppState extends ChangeNotifier {
   }
 
   void _storeActiveFormation(Formation updatedFormation) {
+    final formationWithOpponents = updatedFormation.copyWith(
+      opponentPlayers: List<OpponentPlayer>.of(_opponentPlayers),
+    );
     final index = _savedFormations.indexWhere((formation) => formation.id == _activeFormationId);
     if (index != -1) {
-      _savedFormations[index] = updatedFormation;
+      _savedFormations[index] = formationWithOpponents;
     }
-    _formation = updatedFormation;
+    _formation = formationWithOpponents;
   }
 
   Formation? formationById(String formationId) {
@@ -174,16 +306,28 @@ class TactixAppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void addPlayer(Player player) {
+  bool addPlayer(Player player) {
+    if (!PlayerValidation.isValid(player, existingPlayers: _players)) {
+      return false;
+    }
     _players.add(player);
     notifyListeners();
+    return true;
   }
 
-  void updatePlayer(Player updatedPlayer) {
+  bool updatePlayer(Player updatedPlayer) {
     final index = _players.indexWhere((player) => player.id == updatedPlayer.id);
-    if (index == -1) return;
+    if (index == -1 ||
+        !PlayerValidation.isValid(
+          updatedPlayer,
+          existingPlayers: _players,
+          editingPlayerId: updatedPlayer.id,
+        )) {
+      return false;
+    }
     _players[index] = updatedPlayer;
     notifyListeners();
+    return true;
   }
 
   void deletePlayer(String playerId) {
@@ -207,6 +351,9 @@ class TactixAppState extends ChangeNotifier {
 
     _activeFormationId = formationId;
     _formation = selectedFormation;
+    _opponentPlayers
+      ..clear()
+      ..addAll(selectedFormation.opponentPlayers);
     notifyListeners();
   }
 
@@ -218,6 +365,7 @@ class TactixAppState extends ChangeNotifier {
       id: 'saved_${DateTime.now().microsecondsSinceEpoch}',
       name: trimmedName,
       isPreset: false,
+      opponentPlayers: List<OpponentPlayer>.of(_opponentPlayers),
     );
     _savedFormations.add(savedFormation);
     _activeFormationId = savedFormation.id;
@@ -227,12 +375,21 @@ class TactixAppState extends ChangeNotifier {
 
   void deleteSavedFormation(String formationId) {
     final formation = formationById(formationId);
-    if (formation == null || formation.isPreset || _savedFormations.length == 1) return;
+    if (formation == null) return;
 
     _savedFormations.removeWhere((item) => item.id == formationId);
     if (_activeFormationId == formationId) {
-      _activeFormationId = _savedFormations.first.id;
-      _formation = _savedFormations.first;
+      if (_savedFormations.isEmpty) {
+        _activeFormationId = '';
+        _formation = _emptyFormation;
+        _opponentPlayers.clear();
+      } else {
+        _activeFormationId = _savedFormations.first.id;
+        _formation = _savedFormations.first;
+        _opponentPlayers
+          ..clear()
+          ..addAll(_formation.opponentPlayers);
+      }
     }
     notifyListeners();
   }
@@ -353,6 +510,7 @@ class TactixAppState extends ChangeNotifier {
         y: 0.10 + ((_opponentPlayers.length % 3) * 0.10),
       ),
     );
+    _storeActiveFormation(_formation);
     notifyListeners();
     return id;
   }
@@ -361,14 +519,16 @@ class TactixAppState extends ChangeNotifier {
     final index = _opponentPlayers.indexWhere((opponent) => opponent.id == opponentId);
     if (index == -1) return;
     _opponentPlayers[index] = _opponentPlayers[index].copyWith(
-      x: x.clamp(0.0, 1.0),
-      y: y.clamp(0.0, 1.0),
+      x: x.clamp(0.0, 1.0).toDouble(),
+      y: y.clamp(0.0, 1.0).toDouble(),
     );
+    _storeActiveFormation(_formation);
     notifyListeners();
   }
 
   void removeOpponentPlayer(String opponentId) {
     _opponentPlayers.removeWhere((opponent) => opponent.id == opponentId);
+    _storeActiveFormation(_formation);
     notifyListeners();
   }
 
