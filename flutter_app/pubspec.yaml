@@ -37,6 +37,7 @@ dependencies:
   # 2.5.3 supports this project's Dart SDK and includes Android/web delegates.
   shared_preferences: 2.5.3
   material_ui: ^1.0.0
+  supabase_flutter: ^2.9.0
 
 dev_dependencies:
   flutter_test:

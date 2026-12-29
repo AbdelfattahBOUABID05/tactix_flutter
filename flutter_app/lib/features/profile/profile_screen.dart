@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_application_1/core/api/api_client.dart';
 import 'package:flutter_application_1/core/l10n/app_localizations.dart';
 import 'package:flutter_application_1/core/state/app_state.dart';
 import 'package:flutter_application_1/widgets/custom_button.dart';
@@ -8,7 +11,7 @@ import 'package:flutter_application_1/widgets/custom_input.dart';
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, required this.onLogout});
 
-  final VoidCallback onLogout;
+  final Future<void> Function() onLogout;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -18,6 +21,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   TextEditingController? _nameController;
   TextEditingController? _emailController;
   bool _initialized = false;
+  bool _isLoggingOut = false;
+  String? _errorMessage;
 
   @override
   void didChangeDependencies() {
@@ -36,6 +41,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.dispose();
   }
 
+  Future<void> _logout() async {
+    if (_isLoggingOut) return;
+    setState(() {
+      _isLoggingOut = true;
+      _errorMessage = null;
+    });
+
+    try {
+      await widget.onLogout();
+    } catch (error) {
+      if (mounted) {
+        setState(() => _errorMessage = authErrorMessage(error));
+      }
+    } finally {
+      if (mounted) setState(() => _isLoggingOut = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
@@ -49,7 +72,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               Row(
                 children: [
-                  const CircleAvatar(radius: 34, child: Icon(Icons.person, size: 34)),
+                  const CircleAvatar(
+                    radius: 34,
+                    child: Icon(Icons.person, size: 34),
+                  ),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
@@ -60,7 +86,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           style: Theme.of(context).textTheme.headlineSmall,
                         ),
                         const SizedBox(height: 4),
-                        Text('Frontend-only profile management for now.'.tr(context)),
+                        Text(
+                          'Frontend-only profile management for now.'.tr(
+                            context,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -70,6 +100,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
               CustomInput(label: 'Name', controller: _nameController!),
               const SizedBox(height: 16),
               CustomInput(label: 'Email', controller: _emailController!),
+              if (_errorMessage != null) ...[
+                const SizedBox(height: 16),
+                Text(
+                  _errorMessage!.tr(context),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                ),
+              ],
               const SizedBox(height: 20),
               Row(
                 children: [
@@ -84,7 +123,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         );
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('Profile updated locally.'.tr(context)),
+                            content: Text(
+                              'Profile updated locally.'.tr(context),
+                            ),
                           ),
                         );
                       },
@@ -93,14 +134,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: CustomButton(
-                      label: 'Logout',
+                      label: _isLoggingOut ? 'Logging out...' : 'Logout',
                       icon: Icons.logout,
                       isPrimary: false,
-                      onPressed: widget.onLogout,
+                      onPressed: _isLoggingOut
+                          ? null
+                          : () => unawaited(_logout()),
                     ),
                   ),
                 ],
               ),
+              if (_isLoggingOut) ...[
+                const SizedBox(height: 12),
+                const LinearProgressIndicator(),
+              ],
             ],
           ),
         ),
