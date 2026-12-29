@@ -91,7 +91,7 @@ class MatchesScreen extends StatelessWidget {
                     ? const Center(child: Text('No matches yet'))
                     : ListView.separated(
                         itemCount: matches.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 10),
+                        separatorBuilder: (context, index) => const SizedBox(height: 10),
                         itemBuilder: (context, index) {
                           final match = matches[index];
                           return Card(
