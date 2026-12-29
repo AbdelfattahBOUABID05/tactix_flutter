@@ -11,8 +11,8 @@ void main() {
   ) async {
     final state = TactixAppState(seedSamples: false);
     state.setLanguage(AppLanguage.english);
-    addTearDown(state.dispose);
 
+    // TactixApp owns and disposes the supplied state.
     await tester.pumpWidget(TactixApp(appState: state));
     await tester.tap(find.text('Create account'));
     await tester.pumpAndSettle();
