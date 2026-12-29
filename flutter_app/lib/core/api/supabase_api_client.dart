@@ -1,4 +1,5 @@
-import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
+import 'package:supabase_flutter/supabase_flutter.dart'
+    hide AuthUser, AuthApiException;
 
 import 'package:flutter_application_1/core/api/api_client.dart';
 
