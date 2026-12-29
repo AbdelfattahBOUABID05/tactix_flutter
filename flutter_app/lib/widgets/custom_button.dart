@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_application_1/core/l10n/app_localizations.dart';
+
 class CustomButton extends StatelessWidget {
   const CustomButton({
     super.key,
@@ -16,11 +18,16 @@ class CustomButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final translatedLabel = label.tr(context);
     final child = icon == null
-        ? Text(label)
+        ? Text(translatedLabel)
         : Row(
             mainAxisSize: MainAxisSize.min,
-            children: [Icon(icon, size: 18), const SizedBox(width: 8), Text(label)],
+            children: [
+              Icon(icon, size: 18),
+              const SizedBox(width: 8),
+              Text(translatedLabel),
+            ],
           );
 
     return isPrimary

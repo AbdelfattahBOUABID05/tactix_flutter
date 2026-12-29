@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_application_1/core/l10n/app_localizations.dart';
 import 'package:flutter_application_1/models/player.dart';
 
 class BenchPanel extends StatelessWidget {
@@ -22,12 +23,19 @@ class BenchPanel extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Bench players', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'Bench players'.tr(context),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 4),
-            const Text('Tap a player then tap a pitch marker, or drag onto the field. Long-press starters on the pitch to swap them.'),
+            Text(
+              'Tap a player then tap a pitch marker, or drag onto the field. Long-press starters on the pitch to swap them.'.tr(
+                context,
+              ),
+            ),
             const SizedBox(height: 12),
             if (benchPlayers.isEmpty)
-              const Text('All players are currently assigned to the pitch.')
+              Text('All players are currently assigned to the pitch.'.tr(context))
             else
               for (final player in benchPlayers)
                 Padding(
@@ -100,7 +108,10 @@ class _BenchPlayerTile extends StatelessWidget {
                     children: [
                       Text(player.name, maxLines: 1, overflow: TextOverflow.ellipsis),
                       const SizedBox(height: 2),
-                      Text(player.position.label, style: Theme.of(context).textTheme.bodySmall),
+                      Text(
+                        player.position.label.tr(context),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                     ],
                   ),
                 ),

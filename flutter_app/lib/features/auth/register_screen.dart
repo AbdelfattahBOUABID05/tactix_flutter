@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_application_1/core/l10n/app_localizations.dart';
 import 'package:flutter_application_1/widgets/custom_button.dart';
 import 'package:flutter_application_1/widgets/custom_input.dart';
+import 'package:flutter_application_1/widgets/language_switch_button.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({
@@ -42,6 +44,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        title: const Text('Tactix'),
+        actions: const <Widget>[LanguageSwitchButton()],
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -55,11 +61,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Create Tactix account', style: Theme.of(context).textTheme.headlineSmall),
+                      Text(
+                        'Create Tactix account'.tr(context),
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
                       const SizedBox(height: 20),
-                      CustomInput(label: 'Name', controller: _nameController),
+                      CustomInput(
+                        label: 'Name',
+                        controller: _nameController,
+                      ),
                       const SizedBox(height: 16),
-                      CustomInput(label: 'Email', controller: _emailController),
+                      CustomInput(
+                        label: 'Email',
+                        controller: _emailController,
+                      ),
                       const SizedBox(height: 16),
                       CustomInput(
                         label: 'Password',
@@ -69,16 +84,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       const SizedBox(height: 16),
                       DropdownButtonFormField<String>(
                         initialValue: _role,
-                        decoration: const InputDecoration(labelText: 'Role'),
-                        items: const [
-                          DropdownMenuItem(value: 'admin', child: Text('admin')),
-                          DropdownMenuItem(value: 'coach', child: Text('coach')),
+                        decoration: InputDecoration(
+                          labelText: 'Role'.tr(context),
+                        ),
+                        items: <DropdownMenuItem<String>>[
+                          DropdownMenuItem(
+                            value: 'admin',
+                            child: Text('admin'.tr(context)),
+                          ),
+                          DropdownMenuItem(
+                            value: 'coach',
+                            child: Text('coach'.tr(context)),
+                          ),
                         ],
-                        onChanged: (value) => setState(() => _role = value ?? 'coach'),
+                        onChanged: (value) =>
+                            setState(() => _role = value ?? 'coach'),
                       ),
                       if (_role == 'coach') ...[
                         const SizedBox(height: 16),
-                        CustomInput(label: 'Team ID', controller: _teamIdController),
+                        CustomInput(
+                          label: 'Team ID',
+                          controller: _teamIdController,
+                        ),
                       ],
                       const SizedBox(height: 20),
                       CustomButton(
@@ -89,14 +116,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           _emailController.text.trim(),
                           _passwordController.text,
                           _role,
-                          _role == 'coach' ? _teamIdController.text.trim() : null,
+                          _role == 'coach'
+                              ? _teamIdController.text.trim()
+                              : null,
                         ),
                       ),
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
                           onPressed: widget.onBackToLogin,
-                          child: const Text('Back to login'),
+                          child: Text('Back to login'.tr(context)),
                         ),
                       ),
                     ],

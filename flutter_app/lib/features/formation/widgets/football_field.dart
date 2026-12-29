@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_application_1/core/l10n/app_localizations.dart';
 import 'package:flutter_application_1/features/formation/widgets/opponent_marker.dart';
 import 'package:flutter_application_1/features/formation/widgets/player_marker.dart';
 import 'package:flutter_application_1/models/opponent_player.dart';
@@ -108,7 +109,7 @@ class FootballField extends StatelessWidget {
                           },
                           onPanEnd: (_) => onSnapPosition(position.id),
                           child: PlayerMarker(
-                            label: position.label,
+                            label: position.label.tr(context),
                             playerName: resolvePlayerName(position),
                             isSelected: position.id == selectedPositionId || candidateData.isNotEmpty,
                             onTap: () => onSelectPosition(position.id),
@@ -124,7 +125,7 @@ class FootballField extends StatelessWidget {
                           feedback: Material(
                             color: Colors.transparent,
                             child: PlayerMarker(
-                              label: position.label,
+                              label: position.label.tr(context),
                               playerName: resolvePlayerName(position),
                               isSelected: true,
                               onTap: () {},

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_application_1/core/l10n/app_localizations.dart';
 import 'package:flutter_application_1/models/player_position.dart';
 
 class InstructionPanel extends StatefulWidget {
@@ -75,41 +76,72 @@ class _InstructionPanelState extends State<InstructionPanel> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: widget.position == null
-            ? const Text('Tap a player marker to view instructions, then drag it on the pitch to refine its tactical location.')
+            ? Text(
+                'Tap a player marker to view instructions, then drag it on the pitch to refine its tactical location.'.tr(
+                  context,
+                ),
+              )
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Instruction panel', style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    'Instruction panel'.tr(context),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      Chip(label: Text('Position: ${widget.position!.label}')),
+                      Chip(
+                        label: Text(
+                          'Position: {label}'.tr(
+                            context,
+                            <String, String>{
+                              'label': widget.position!.label.tr(context),
+                            },
+                          ),
+                        ),
+                      ),
                       Chip(label: Text('x: ${widget.position!.x.toStringAsFixed(2)}')),
                       Chip(label: Text('y: ${widget.position!.y.toStringAsFixed(2)}')),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  Text('Player: ${widget.playerName ?? 'Unassigned'}'),
+                  Text(
+                    'Player: {name}'.tr(
+                      context,
+                      <String, String>{
+                        'name': widget.playerName ?? 'Unassigned'.tr(context),
+                      },
+                    ),
+                  ),
                   const SizedBox(height: 12),
-                  Text('Quick instructions', style: Theme.of(context).textTheme.titleSmall),
+                  Text(
+                    'Quick instructions'.tr(context),
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
                       for (final preset in _presets)
-                        ActionChip(label: Text(preset), onPressed: () => _applyPreset(preset)),
+                        ActionChip(
+                          label: Text(preset.tr(context)),
+                          onPressed: () => _applyPreset(preset.tr(context)),
+                        ),
                     ],
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: _controller,
                     maxLines: 6,
-                    decoration: const InputDecoration(
-                      labelText: 'Tactical instructions',
-                      hintText: 'Stay Back, Press High, Mark Opponent... ',
+                    decoration: InputDecoration(
+                      labelText: 'Tactical instructions'.tr(context),
+                      hintText: 'Stay Back, Press High, Mark Opponent... '.tr(
+                        context,
+                      ),
                     ),
                     onChanged: widget.onChanged,
                   ),
@@ -119,7 +151,7 @@ class _InstructionPanelState extends State<InstructionPanel> {
                     child: OutlinedButton.icon(
                       onPressed: widget.playerName == null ? null : widget.onClearAssignment,
                       icon: const Icon(Icons.person_remove_outlined),
-                      label: const Text('Send player to bench'),
+                      label: Text('Send player to bench'.tr(context)),
                     ),
                   ),
                 ],

@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_application_1/core/l10n/app_localizations.dart';
 import 'package:flutter_application_1/models/player.dart';
 import 'package:flutter_application_1/models/player_validation.dart';
 import 'package:flutter_application_1/widgets/custom_button.dart';
 import 'package:flutter_application_1/widgets/custom_input.dart';
+import 'package:flutter_application_1/widgets/language_switch_button.dart';
 
 class AddPlayerScreen extends StatefulWidget {
   const AddPlayerScreen({super.key, this.existingPlayers = const <Player>[]});
@@ -52,7 +54,10 @@ class _AddPlayerScreenState extends State<AddPlayerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Add Player')),
+      appBar: AppBar(
+        title: Text('Add Player'.tr(context)),
+        actions: const <Widget>[LanguageSwitchButton()],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
@@ -77,9 +82,16 @@ class _AddPlayerScreenState extends State<AddPlayerScreen> {
                   const SizedBox(height: 16),
                   DropdownButtonFormField<PlayerRole>(
                     initialValue: _position,
-                    decoration: const InputDecoration(labelText: 'Position'),
+                    decoration: InputDecoration(
+                      labelText: 'Position'.tr(context),
+                    ),
                     items: PlayerRole.values
-                        .map((role) => DropdownMenuItem(value: role, child: Text(role.label)))
+                        .map(
+                          (role) => DropdownMenuItem(
+                            value: role,
+                            child: Text(role.label.tr(context)),
+                          ),
+                        )
                         .toList(growable: false),
                     onChanged: (value) => setState(() => _position = value ?? PlayerRole.cm),
                   ),

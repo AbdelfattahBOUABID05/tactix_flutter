@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_application_1/core/l10n/app_localizations.dart';
+
 class CustomInput extends StatelessWidget {
   const CustomInput({
     super.key,
@@ -28,9 +30,9 @@ class CustomInput extends StatelessWidget {
       keyboardType: keyboardType,
       maxLines: maxLines,
       decoration: InputDecoration(
-        labelText: label,
+        labelText: label.tr(context),
         suffixIcon: suffixIcon,
-        errorText: errorText,
+        errorText: errorText?.tr(context),
       ),
     );
   }

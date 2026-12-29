@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_application_1/core/l10n/app_localizations.dart';
 import 'package:flutter_application_1/core/state/app_state.dart';
 import 'package:flutter_application_1/features/players/add_player_screen.dart';
 import 'package:flutter_application_1/features/players/edit_player_screen.dart';
@@ -18,19 +19,24 @@ class PlayersScreen extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text('Squad management', style: Theme.of(context).textTheme.headlineSmall),
+            Text(
+              'Squad management'.tr(context),
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
             const Spacer(),
             FilledButton.icon(
               onPressed: () async {
                 final player = await Navigator.of(context).push<Player>(
                   MaterialPageRoute(
-                    builder: (_) => AddPlayerScreen(existingPlayers: state.players),
+                    builder: (_) => AddPlayerScreen(
+                      existingPlayers: state.players,
+                    ),
                   ),
                 );
                 if (player != null) state.addPlayer(player);
               },
               icon: const Icon(Icons.person_add_alt_1),
-              label: const Text('Add Player'),
+              label: Text('Add Player'.tr(context)),
             ),
           ],
         ),
@@ -57,12 +63,25 @@ class PlayersScreen extends StatelessWidget {
                 onDelete: () async {
                   final confirmed = await showDialog<bool>(
                     context: context,
-                    builder: (context) => AlertDialog(
-                      title: const Text('Delete player'),
-                      content: Text('Remove ${player.name} from the squad?'),
+                    builder: (dialogContext) => AlertDialog(
+                      title: Text('Delete player'.tr(dialogContext)),
+                      content: Text(
+                        'Remove {name} from the squad?'.tr(
+                          dialogContext,
+                          <String, String>{'name': player.name},
+                        ),
+                      ),
                       actions: [
-                        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-                        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
+                        TextButton(
+                          onPressed: () =>
+                              Navigator.pop(dialogContext, false),
+                          child: Text('Cancel'.tr(dialogContext)),
+                        ),
+                        FilledButton(
+                          onPressed: () =>
+                              Navigator.pop(dialogContext, true),
+                          child: Text('Delete'.tr(dialogContext)),
+                        ),
                       ],
                     ),
                   );
