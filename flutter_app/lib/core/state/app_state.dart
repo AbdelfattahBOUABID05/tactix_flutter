@@ -85,6 +85,30 @@ class TactixAppState extends ChangeNotifier {
   List<OpponentPlayer> get opponentPlayers => List<OpponentPlayer>.unmodifiable(_opponentPlayers);
   List<Training> get trainingSessions => List<Training>.unmodifiable(_trainingSessions);
 
+  Training? trainingById(String trainingId) {
+    for (final session in _trainingSessions) {
+      if (session.id == trainingId) return session;
+    }
+    return null;
+  }
+
+  void addTraining(Training session) {
+    _trainingSessions.add(session);
+    notifyListeners();
+  }
+
+  void updateTraining(Training updatedSession) {
+    final index = _trainingSessions.indexWhere((session) => session.id == updatedSession.id);
+    if (index == -1) return;
+    _trainingSessions[index] = updatedSession;
+    notifyListeners();
+  }
+
+  void deleteTraining(String trainingId) {
+    _trainingSessions.removeWhere((session) => session.id == trainingId);
+    notifyListeners();
+  }
+
   List<Player> get benchPlayers {
     final startingIds = _formation.positions.map((position) => position.playerId).whereType<String>().toSet();
     return _players.where((player) => !startingIds.contains(player.id)).toList(growable: false);

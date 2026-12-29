@@ -1,25 +1,71 @@
 import 'package:flutter/material.dart';
 
 import 'package:flutter_application_1/core/state/app_state.dart';
+import 'package:flutter_application_1/features/training/training_form_screen.dart';
+import 'package:flutter_application_1/models/training.dart';
 
 class TrainingScreen extends StatelessWidget {
   const TrainingScreen({super.key});
 
+  Future<void> _createSession(BuildContext context) async {
+    final state = AppStateScope.of(context);
+    final session = await Navigator.of(context).push<Training>(
+      MaterialPageRoute<Training>(
+        builder: (context) => const TrainingFormScreen(),
+      ),
+    );
+    if (session != null) state.addTraining(session);
+  }
+
+  Future<void> _editSession(BuildContext context, Training session) async {
+    final state = AppStateScope.of(context);
+    final updatedSession = await Navigator.of(context).push<Training>(
+      MaterialPageRoute<Training>(
+        builder: (context) => TrainingFormScreen(session: session),
+      ),
+    );
+    if (updatedSession != null) state.updateTraining(updatedSession);
+  }
+
+  Future<void> _deleteSession(BuildContext context, Training session) async {
+    final state = AppStateScope.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete training session'),
+        content: Text('Delete “${session.title}”? This action cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed ?? false) state.deleteTraining(session.id);
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
+    final sessions = state.trainingSessions;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 12,
           children: [
             Text('Training sessions', style: Theme.of(context).textTheme.headlineSmall),
-            const Spacer(),
             FilledButton.icon(
-              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Training creation UI can be expanded next.')),
-              ),
+              onPressed: () => _createSession(context),
               icon: const Icon(Icons.add_task),
               label: const Text('Create Session'),
             ),
@@ -27,28 +73,45 @@ class TrainingScreen extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Expanded(
-          child: ListView.separated(
-            itemCount: state.trainingSessions.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 10),
-            itemBuilder: (context, index) {
-              final session = state.trainingSessions[index];
-              return Card(
-                child: ListTile(
-                  leading: const CircleAvatar(child: Icon(Icons.sports_score_outlined)),
-                  title: Text(session.title),
-                  subtitle: Text('${session.focusArea} • ${session.description}'),
-                  trailing: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(session.scheduleLabel),
-                      Text('${session.durationMinutes} min'),
-                    ],
-                  ),
+          child: sessions.isEmpty
+              ? const Center(child: Text('No training sessions yet'))
+              : ListView.separated(
+                  itemCount: sessions.length,
+                  separatorBuilder: (context, index) => const SizedBox(height: 10),
+                  itemBuilder: (context, index) {
+                    final session = sessions[index];
+                    final details =
+                        '${session.focusArea} • ${session.scheduleLabel} • ${session.durationMinutes} min';
+                    return Card(
+                      child: ListTile(
+                        leading: const CircleAvatar(
+                          child: Icon(Icons.fitness_center_outlined),
+                        ),
+                        title: Text(session.title),
+                        subtitle: Text(
+                          session.description.isEmpty
+                              ? details
+                              : '$details\n${session.description}',
+                        ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: 'Edit session',
+                              onPressed: () => _editSession(context, session),
+                              icon: const Icon(Icons.edit_outlined),
+                            ),
+                            IconButton(
+                              tooltip: 'Delete session',
+                              onPressed: () => _deleteSession(context, session),
+                              icon: const Icon(Icons.delete_outline),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
                 ),
-              );
-            },
-          ),
         ),
       ],
     );
