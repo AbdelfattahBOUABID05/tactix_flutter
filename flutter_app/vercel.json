@@ -1,6 +1,6 @@
 {
   "installCommand": "true",
-  "buildCommand": "git clone --depth 1 --branch stable https://github.com/flutter/flutter.git /tmp/tactix-flutter && export PATH=/tmp/tactix-flutter/bin:$PATH && flutter pub get && flutter build web --release",
+  "buildCommand": "bash tool/build_web.sh",
   "outputDirectory": "build/web",
   "git": {
     "deploymentEnabled": true

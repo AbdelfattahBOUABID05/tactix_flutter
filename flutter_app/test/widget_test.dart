@@ -1,14 +1,28 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_application_1/core/api/api_client.dart';
+import 'package:flutter_application_1/core/state/app_state.dart';
 import 'package:flutter_application_1/features/formation/formation_screen.dart';
 import 'package:flutter_application_1/main.dart';
+
+TactixApp authenticatedApp() {
+  final state = TactixAppState();
+  state.applyAuthenticatedUser(
+    const AuthUser(
+      id: 'test-user',
+      email: 'coach@example.test',
+      name: 'Coach Test',
+    ),
+  );
+  return TactixApp(appState: state);
+}
 
 void main() {
   testWidgets('boots into the French home shell with all five main sections', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const TactixApp());
+    await tester.pumpWidget(authenticatedApp());
 
     expect(find.text('Vue d’ensemble de l’équipe'), findsOneWidget);
     expect(find.text('Accueil'), findsWidgets);
@@ -21,7 +35,7 @@ void main() {
   testWidgets('language button switches the interface to English', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const TactixApp());
+    await tester.pumpWidget(authenticatedApp());
     expect(find.text('Vue d’ensemble de l’équipe'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('language-switch-button')));
@@ -35,7 +49,7 @@ void main() {
   testWidgets('opens formation board from home quick action', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const TactixApp());
+    await tester.pumpWidget(authenticatedApp());
     await tester.pumpAndSettle();
 
     expect(find.text('Vue d’ensemble de l’équipe'), findsOneWidget);
@@ -64,7 +78,7 @@ void main() {
   testWidgets('ignores repeated taps while opening formation board', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const TactixApp());
+    await tester.pumpWidget(authenticatedApp());
     await tester.pumpAndSettle();
 
     final quickNavigationCard = find.ancestor(

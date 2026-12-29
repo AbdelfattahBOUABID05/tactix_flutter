@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_application_1/core/api/api_client.dart';
 import 'package:flutter_application_1/core/l10n/app_localizations.dart';
 import 'package:flutter_application_1/widgets/custom_button.dart';
 import 'package:flutter_application_1/widgets/custom_input.dart';
@@ -12,12 +15,10 @@ class RegisterScreen extends StatefulWidget {
     required this.onBackToLogin,
   });
 
-  final void Function(
+  final Future<AuthRegistrationResult> Function(
     String name,
     String email,
     String password,
-    String role,
-    String? teamId,
   ) onRegister;
   final VoidCallback onBackToLogin;
 
@@ -29,16 +30,67 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _teamIdController = TextEditingController();
-  String _role = 'coach';
+  bool _isLoading = false;
+  String? _errorMessage;
+  String? _infoMessage;
 
   @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
-    _teamIdController.dispose();
     super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_isLoading) return;
+
+    final name = _nameController.text.trim();
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    String? validationError;
+    if (name.isEmpty) {
+      validationError = 'Please enter your name';
+    } else if (!RegExp(r'^[^@\s]+@[^@\s]+$').hasMatch(email)) {
+      validationError = 'Enter a valid email address';
+    } else if (password.length < 8) {
+      validationError = 'Password must be at least 8 characters';
+    }
+
+    if (validationError != null) {
+      setState(() {
+        _errorMessage = validationError;
+        _infoMessage = null;
+      });
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+      _infoMessage = null;
+    });
+
+    try {
+      final result = await widget.onRegister(name, email, password);
+      if (!mounted) return;
+      if (result.requiresEmailConfirmation) {
+        setState(() {
+          _infoMessage = 'Check your email to confirm your account';
+        });
+      } else if (result.user == null) {
+        setState(() {
+          _infoMessage = 'Account created. You can now log in';
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() => _errorMessage = authErrorMessage(error));
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
@@ -74,6 +126,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       CustomInput(
                         label: 'Email',
                         controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
                       ),
                       const SizedBox(height: 16),
                       CustomInput(
@@ -81,50 +134,41 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         controller: _passwordController,
                         obscureText: true,
                       ),
-                      const SizedBox(height: 16),
-                      DropdownButtonFormField<String>(
-                        initialValue: _role,
-                        decoration: InputDecoration(
-                          labelText: 'Role'.tr(context),
-                        ),
-                        items: <DropdownMenuItem<String>>[
-                          DropdownMenuItem(
-                            value: 'admin',
-                            child: Text('admin'.tr(context)),
-                          ),
-                          DropdownMenuItem(
-                            value: 'coach',
-                            child: Text('coach'.tr(context)),
-                          ),
-                        ],
-                        onChanged: (value) =>
-                            setState(() => _role = value ?? 'coach'),
-                      ),
-                      if (_role == 'coach') ...[
+                      if (_errorMessage != null) ...[
                         const SizedBox(height: 16),
-                        CustomInput(
-                          label: 'Team ID',
-                          controller: _teamIdController,
+                        Text(
+                          _errorMessage!.tr(context),
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ],
+                      if (_infoMessage != null) ...[
+                        const SizedBox(height: 16),
+                        Text(
+                          _infoMessage!.tr(context),
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
                         ),
                       ],
                       const SizedBox(height: 20),
                       CustomButton(
-                        label: 'Register',
+                        label: _isLoading ? 'Creating account...' : 'Register',
                         icon: Icons.app_registration,
-                        onPressed: () => widget.onRegister(
-                          _nameController.text.trim(),
-                          _emailController.text.trim(),
-                          _passwordController.text,
-                          _role,
-                          _role == 'coach'
-                              ? _teamIdController.text.trim()
-                              : null,
-                        ),
+                        onPressed: _isLoading
+                            ? null
+                            : () => unawaited(_submit()),
                       ),
+                      if (_isLoading) ...[
+                        const SizedBox(height: 12),
+                        const LinearProgressIndicator(),
+                      ],
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
-                          onPressed: widget.onBackToLogin,
+                          onPressed:
+                              _isLoading ? null : widget.onBackToLogin,
                           child: Text('Back to login'.tr(context)),
                         ),
                       ),

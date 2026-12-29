@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_application_1/core/api/api_client.dart';
 import 'package:flutter_application_1/core/l10n/app_localizations.dart';
 import 'package:flutter_application_1/widgets/custom_button.dart';
 import 'package:flutter_application_1/widgets/custom_input.dart';
@@ -10,18 +13,22 @@ class LoginScreen extends StatefulWidget {
     super.key,
     required this.onLogin,
     required this.onOpenRegister,
+    this.errorMessage,
   });
 
-  final void Function(String email, String password) onLogin;
+  final Future<void> Function(String email, String password) onLogin;
   final VoidCallback onOpenRegister;
+  final String? errorMessage;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _emailController = TextEditingController(text: 'coach@tactix.app');
-  final _passwordController = TextEditingController(text: 'password');
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  bool _isLoading = false;
+  String? _errorMessage;
 
   @override
   void dispose() {
@@ -30,8 +37,38 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  Future<void> _submit() async {
+    if (_isLoading) return;
+
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    if (email.isEmpty || password.isEmpty) {
+      setState(() {
+        _errorMessage = 'Please enter your email and password';
+      });
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      await widget.onLogin(email, password);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _errorMessage = authErrorMessage(error));
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final errorMessage = _errorMessage ?? widget.errorMessage;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Tactix'),
@@ -63,6 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       CustomInput(
                         label: 'Email',
                         controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
                       ),
                       const SizedBox(height: 16),
                       CustomInput(
@@ -70,20 +108,32 @@ class _LoginScreenState extends State<LoginScreen> {
                         controller: _passwordController,
                         obscureText: true,
                       ),
+                      if (errorMessage != null) ...[
+                        const SizedBox(height: 16),
+                        Text(
+                          errorMessage.tr(context),
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 20),
                       CustomButton(
-                        label: 'Login',
+                        label: _isLoading ? 'Logging in...' : 'Login',
                         icon: Icons.login,
-                        onPressed: () => widget.onLogin(
-                          _emailController.text.trim(),
-                          _passwordController.text,
-                        ),
+                        onPressed: _isLoading
+                            ? null
+                            : () => unawaited(_submit()),
                       ),
+                      if (_isLoading) ...[
+                        const SizedBox(height: 12),
+                        const LinearProgressIndicator(),
+                      ],
                       const SizedBox(height: 12),
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
-                          onPressed: widget.onOpenRegister,
+                          onPressed: _isLoading ? null : widget.onOpenRegister,
                           child: Text('Create account'.tr(context)),
                         ),
                       ),

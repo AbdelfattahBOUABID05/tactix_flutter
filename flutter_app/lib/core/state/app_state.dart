@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_application_1/core/api/api_client.dart';
 import 'package:flutter_application_1/core/l10n/app_language.dart';
 import 'package:flutter_application_1/core/state/app_state_data.dart';
 import 'package:flutter_application_1/models/formation.dart';
@@ -20,8 +23,12 @@ class TactixAppState extends ChangeNotifier {
     positions: <PlayerPosition>[],
   );
 
-  TactixAppState({AppStateStorage? storage, bool seedSamples = true})
-    : _storage = storage {
+  TactixAppState({
+    AppStateStorage? storage,
+    bool seedSamples = true,
+    ApiClient? apiClient,
+  }) : _storage = storage,
+       _apiClient = apiClient {
     if (seedSamples) {
       final starterIds = _players
           .take(11)
@@ -154,10 +161,20 @@ class TactixAppState extends ChangeNotifier {
     });
   }
 
-  bool _isAuthenticated = true;
+  @override
+  void dispose() {
+    unawaited(_authSubscription?.cancel());
+    super.dispose();
+  }
+
+  ApiClient? _apiClient;
+  StreamSubscription<AuthUser?>? _authSubscription;
+  bool _isAuthenticated = false;
+  bool _isAuthLoading = false;
+  String? _authError;
   AppLanguage _language = AppLanguage.french;
-  String _coachName = 'Coach Karim';
-  String _coachEmail = 'coach@tactix.app';
+  String _coachName = '';
+  String _coachEmail = '';
   String? _profilePhoto;
 
   final List<Player> _players = <Player>[
@@ -216,6 +233,8 @@ class TactixAppState extends ChangeNotifier {
   final List<MatchRecord> _matches = <MatchRecord>[];
 
   bool get isAuthenticated => _isAuthenticated;
+  bool get isAuthLoading => _isAuthLoading;
+  String? get authError => _authError;
   AppLanguage get language => _language;
   String get coachName => _coachName;
   String get coachEmail => _coachEmail;
@@ -330,28 +349,79 @@ class TactixAppState extends ChangeNotifier {
     setLanguage(_language.opposite);
   }
 
-  void login(String email, String password) {
-    _coachEmail = email;
-    _isAuthenticated = true;
+  /// Attaches the backend session without persisting credentials or tokens in
+  /// the local Matches/formation storage.
+  Future<void> attachAuth(ApiClient client) async {
+    _apiClient = client;
+    await _authSubscription?.cancel();
+    _authSubscription = client.authStateChanges.listen(_applyAuthUser);
+    _isAuthLoading = true;
+    _authError = null;
+    notifyListeners();
+
+    try {
+      _applyAuthUser(await client.me());
+    } catch (error) {
+      _isAuthenticated = false;
+      _authError = authErrorMessage(error);
+    } finally {
+      _isAuthLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Applies a verified backend user to the UI. Kept public so widget tests can
+  /// construct an authenticated shell without a network connection.
+  void applyAuthenticatedUser(AuthUser user) {
+    _applyAuthUser(user);
+  }
+
+  void _applyAuthUser(AuthUser? user) {
+    _isAuthenticated = user != null;
+    _authError = null;
+    if (user != null) {
+      _coachName = user.name;
+      _coachEmail = user.email;
+    }
     notifyListeners();
   }
 
-  void register({
+  ApiClient get _requiredApiClient {
+    final client = _apiClient;
+    if (client == null) {
+      throw const AuthApiException(
+        'Authentication is not configured. Add SUPABASE_URL and SUPABASE_ANON_KEY.',
+      );
+    }
+    return client;
+  }
+
+  Future<void> login(String email, String password) async {
+    final user = await _requiredApiClient.login(
+      email: email,
+      password: password,
+    );
+    _applyAuthUser(user);
+  }
+
+  Future<AuthRegistrationResult> register({
     required String name,
     required String email,
     required String password,
-    required String role,
-    String? teamId,
-  }) {
-    _coachName = name;
-    _coachEmail = email;
-    _isAuthenticated = true;
-    notifyListeners();
+  }) async {
+    final result = await _requiredApiClient.register(
+      name: name,
+      email: email,
+      password: password,
+    );
+    final user = result.user;
+    if (user != null) _applyAuthUser(user);
+    return result;
   }
 
-  void logout() {
-    _isAuthenticated = false;
-    notifyListeners();
+  Future<void> logout() async {
+    await _requiredApiClient.logout();
+    _applyAuthUser(null);
   }
 
   void updateCoachProfile({required String name, required String email, String? profilePhoto}) {
