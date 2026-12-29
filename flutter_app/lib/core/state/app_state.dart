@@ -121,6 +121,7 @@ class TactixAppState extends ChangeNotifier {
   Future<void> save() async {
     final storage = _storage;
     if (storage != null) {
+      await _pendingSave;
       await storage.write(snapshot);
     }
   }
@@ -141,6 +142,7 @@ class TactixAppState extends ChangeNotifier {
         await storage.write(snapshot);
       } catch (_) {
         // A storage failure must not break the in-memory UI.
+        debugPrint('Could not save Tactix state locally.');
       }
     });
   }

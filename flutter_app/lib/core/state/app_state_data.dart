@@ -222,12 +222,12 @@ class SharedPreferencesAppStateStorage implements AppStateStorage {
   static const String _stateKey = 'tactix.app_state.v1';
   final SharedPreferences? _preferences;
 
-  Future<SharedPreferences> _getPreferences() async {
+  Future<SharedPreferences> _getPreferences() {
     final preferences = _preferences;
     if (preferences != null) {
-      return preferences;
+      return Future<SharedPreferences>.value(preferences);
     }
-    return await SharedPreferences.getInstance();
+    return SharedPreferences.getInstance();
   }
 
   @override
