@@ -7,10 +7,12 @@ class HomeScreen extends StatelessWidget {
     super.key,
     required this.onNavigateToSection,
     required this.onOpenFormationBoard,
+    required this.onOpenMatches,
   });
 
   final ValueChanged<int> onNavigateToSection;
   final Future<void> Function() onOpenFormationBoard;
+  final Future<void> Function() onOpenMatches;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +43,7 @@ class HomeScreen extends StatelessWidget {
               _StatCard(label: 'Players', value: '${state.players.length}', icon: Icons.groups_2_outlined),
               _StatCard(label: 'Bench', value: '${state.benchPlayers.length}', icon: Icons.event_seat_outlined),
               _StatCard(label: 'Sessions', value: '${state.trainingSessions.length}', icon: Icons.fitness_center_outlined),
+              _StatCard(label: 'Matches', value: '${state.matches.length}', icon: Icons.event_note_outlined),
               _StatCard(
                 label: 'Instructions',
                 value: '${state.formation.positions.where((p) => p.instructions.isNotEmpty).length}',
@@ -67,6 +70,11 @@ class HomeScreen extends StatelessWidget {
                         onTap: () {
                           onOpenFormationBoard();
                         },
+                      ),
+                      _QuickAction(
+                        label: 'Matches',
+                        icon: Icons.event_note_outlined,
+                        onTap: onOpenMatches,
                       ),
                       _QuickAction(label: 'Players', icon: Icons.groups, onTap: () => onNavigateToSection(2)),
                       _QuickAction(label: 'Training', icon: Icons.fitness_center, onTap: () => onNavigateToSection(3)),

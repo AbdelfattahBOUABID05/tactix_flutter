@@ -7,6 +7,7 @@ import 'package:flutter_application_1/features/auth/login_screen.dart';
 import 'package:flutter_application_1/features/auth/register_screen.dart';
 import 'package:flutter_application_1/features/formation/formation_screen.dart';
 import 'package:flutter_application_1/features/home/home_screen.dart';
+import 'package:flutter_application_1/features/matches/matches_screen.dart';
 import 'package:flutter_application_1/features/players/players_screen.dart';
 import 'package:flutter_application_1/features/profile/profile_screen.dart';
 import 'package:flutter_application_1/features/training/training_screen.dart';
@@ -111,6 +112,7 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
   bool _isOpeningFormationBoard = false;
+  bool _isOpeningMatches = false;
   late final List<Widget> _screens;
 
   @override
@@ -120,6 +122,7 @@ class _MainShellState extends State<MainShell> {
       HomeScreen(
         onNavigateToSection: _navigateToSection,
         onOpenFormationBoard: _openFormationBoard,
+        onOpenMatches: _openMatches,
       ),
       const FormationScreen(),
       const PlayersScreen(),
@@ -139,6 +142,19 @@ class _MainShellState extends State<MainShell> {
       );
     } finally {
       _isOpeningFormationBoard = false;
+    }
+  }
+
+  Future<void> _openMatches() async {
+    if (_isOpeningMatches || !mounted) return;
+
+    _isOpeningMatches = true;
+    try {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (context) => const MatchesScreen()),
+      );
+    } finally {
+      _isOpeningMatches = false;
     }
   }
 

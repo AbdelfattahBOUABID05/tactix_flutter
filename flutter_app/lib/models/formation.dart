@@ -43,6 +43,21 @@ class Formation {
     );
   }
 
+  Formation deepCopy() {
+    return Formation(
+      id: id,
+      name: name,
+      schemeId: schemeId,
+      positions: positions
+          .map((position) => position.copyWith())
+          .toList(growable: false),
+      isPreset: isPreset,
+      opponentPlayers: opponentPlayers
+          .map((opponent) => opponent.copyWith())
+          .toList(growable: false),
+    );
+  }
+
   static List<PlayerPosition> default433Positions([List<String> playerIds = const <String>[]]) {
     String? at(int index) => index < playerIds.length ? playerIds[index] : null;
 

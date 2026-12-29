@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_application_1/models/formation.dart';
+import 'package:flutter_application_1/models/match.dart';
 import 'package:flutter_application_1/models/opponent_player.dart';
 import 'package:flutter_application_1/models/player.dart';
 import 'package:flutter_application_1/models/player_position.dart';
@@ -15,6 +16,7 @@ class AppStateData {
     required this.activeFormationId,
     required this.opponentPlayers,
     required this.trainingSessions,
+    this.matches = const <MatchRecord>[],
     required this.coachName,
     required this.coachEmail,
     this.profilePhoto,
@@ -26,6 +28,7 @@ class AppStateData {
     activeFormationId: '',
     opponentPlayers: <OpponentPlayer>[],
     trainingSessions: <Training>[],
+    matches: <MatchRecord>[],
     coachName: '',
     coachEmail: '',
   );
@@ -35,6 +38,7 @@ class AppStateData {
   final String activeFormationId;
   final List<OpponentPlayer> opponentPlayers;
   final List<Training> trainingSessions;
+  final List<MatchRecord> matches;
   final String coachName;
   final String coachEmail;
   final String? profilePhoto;
@@ -55,6 +59,7 @@ class AppStateData {
           'trainingSessions',
           _trainingFromJson,
         ),
+        matches: _list<MatchRecord>(json, 'matches', _matchFromJson),
         coachName: json['coachName'] as String? ?? '',
         coachEmail: json['coachEmail'] as String? ?? '',
         profilePhoto: json['profilePhoto'] as String?,
@@ -82,6 +87,7 @@ class AppStateData {
     'trainingSessions': trainingSessions
         .map((session) => _trainingToJson(session))
         .toList(growable: false),
+    'matches': matches.map(_matchToJson).toList(growable: false),
     'coachName': coachName,
     'coachEmail': coachEmail,
     'profilePhoto': profilePhoto,
@@ -204,6 +210,58 @@ class AppStateData {
         'date': session.date.toIso8601String(),
         'description': session.description,
         'durationMinutes': session.durationMinutes,
+      };
+
+  static List<String> _stringList(dynamic value) {
+    if (value == null) return <String>[];
+    if (value is! List<dynamic>) {
+      throw const FormatException('Invalid saved scorer list.');
+    }
+    return value
+        .map((item) {
+          if (item is! String) {
+            throw const FormatException('Invalid saved scorer.');
+          }
+          return item;
+        })
+        .toList(growable: false);
+  }
+
+  static MatchRecord _matchFromJson(Map<String, dynamic> json) {
+    final formation = json['formationSnapshot'];
+    return MatchRecord(
+      id: json['id'] as String? ?? '',
+      opponent: json['opponent'] as String? ?? '',
+      date: DateTime.parse(
+        json['date'] as String? ?? DateTime.now().toIso8601String(),
+      ),
+      venue: MatchVenue.values.firstWhere(
+        (venue) => venue.name == json['venue'],
+        orElse: () => MatchVenue.home,
+      ),
+      teamGoals: (json['teamGoals'] as num?)?.toInt() ?? 0,
+      opponentGoals: (json['opponentGoals'] as num?)?.toInt() ?? 0,
+      scorerPlayerIds: _stringList(json['scorerPlayerIds']),
+      formationSnapshot: formation == null
+          ? emptyMatchFormation
+          : _formationFromJson(_map(formation)),
+      squadSnapshot: _list<Player>(json, 'squadSnapshot', _playerFromJson),
+    );
+  }
+
+  static Map<String, dynamic> _matchToJson(MatchRecord match) =>
+      <String, dynamic>{
+        'id': match.id,
+        'opponent': match.opponent,
+        'date': match.date.toIso8601String(),
+        'venue': match.venue.name,
+        'teamGoals': match.teamGoals,
+        'opponentGoals': match.opponentGoals,
+        'scorerPlayerIds': List<String>.of(match.scorerPlayerIds),
+        'formationSnapshot': _formationToJson(match.formationSnapshot),
+        'squadSnapshot': match.squadSnapshot
+            .map(_playerToJson)
+            .toList(growable: false),
       };
 }
 

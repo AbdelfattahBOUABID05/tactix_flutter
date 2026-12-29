@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_application_1/core/state/app_state_data.dart';
 import 'package:flutter_application_1/models/formation.dart';
+import 'package:flutter_application_1/models/match.dart';
+import 'package:flutter_application_1/models/match_validation.dart';
 import 'package:flutter_application_1/models/opponent_player.dart';
 import 'package:flutter_application_1/models/player.dart';
 import 'package:flutter_application_1/models/player_position.dart';
@@ -49,6 +51,7 @@ class TactixAppState extends ChangeNotifier {
     state._players.addAll(data.players);
     state._savedFormations.addAll(data.formations);
     state._trainingSessions.addAll(data.trainingSessions);
+    state._matches.addAll(data.matches);
     state._coachName = data.coachName;
     state._coachEmail = data.coachEmail;
     state._profilePhoto = data.profilePhoto;
@@ -113,6 +116,7 @@ class TactixAppState extends ChangeNotifier {
     activeFormationId: _activeFormationId,
     opponentPlayers: List<OpponentPlayer>.of(_opponentPlayers),
     trainingSessions: List<Training>.of(_trainingSessions),
+    matches: List<MatchRecord>.of(_matches),
     coachName: _coachName,
     coachEmail: _coachEmail,
     profilePhoto: _profilePhoto,
@@ -205,6 +209,8 @@ class TactixAppState extends ChangeNotifier {
     ),
   ];
 
+  final List<MatchRecord> _matches = <MatchRecord>[];
+
   bool get isAuthenticated => _isAuthenticated;
   String get coachName => _coachName;
   String get coachEmail => _coachEmail;
@@ -215,6 +221,14 @@ class TactixAppState extends ChangeNotifier {
   List<Formation> get savedFormations => List<Formation>.unmodifiable(_savedFormations);
   List<OpponentPlayer> get opponentPlayers => List<OpponentPlayer>.unmodifiable(_opponentPlayers);
   List<Training> get trainingSessions => List<Training>.unmodifiable(_trainingSessions);
+  List<MatchRecord> get matches => List<MatchRecord>.unmodifiable(_matches);
+
+  MatchRecord? matchById(String matchId) {
+    for (final match in _matches) {
+      if (match.id == matchId) return match;
+    }
+    return null;
+  }
 
   Training? trainingById(String trainingId) {
     for (final session in _trainingSessions) {
@@ -238,6 +252,30 @@ class TactixAppState extends ChangeNotifier {
   void deleteTraining(String trainingId) {
     _trainingSessions.removeWhere((session) => session.id == trainingId);
     notifyListeners();
+  }
+
+  bool addMatch(MatchRecord match) {
+    if (!MatchValidation.isValid(match)) return false;
+    _matches.add(match.deepCopy());
+    notifyListeners();
+    return true;
+  }
+
+  bool updateMatch(MatchRecord updatedMatch) {
+    final index = _matches.indexWhere((match) => match.id == updatedMatch.id);
+    if (index == -1 || !MatchValidation.isValid(updatedMatch)) return false;
+    _matches[index] = updatedMatch.deepCopy();
+    notifyListeners();
+    return true;
+  }
+
+  void deleteMatch(String matchId) {
+    _matches.removeWhere((match) => match.id == matchId);
+    notifyListeners();
+  }
+
+  Player? matchPlayer(MatchRecord match, String? playerId) {
+    return match.playerById(playerId) ?? playerById(playerId);
   }
 
   List<Player> get benchPlayers {
