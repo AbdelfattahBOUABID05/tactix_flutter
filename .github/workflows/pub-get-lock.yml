@@ -4,6 +4,9 @@ on:
     branches: [arena/2d10a080-tactix-flutter]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   pub-get:
     runs-on: ubuntu-latest
@@ -20,8 +23,11 @@ jobs:
           cache: true
       - name: Get dependencies
         run: flutter pub get
-      - name: Upload lockfile
-        uses: actions/upload-artifact@v4
-        with:
-          name: pubspec-lock
-          path: flutter_app/pubspec.lock
+      - name: Save lockfile and remove temporary workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add flutter_app/pubspec.lock
+          git rm .github/workflows/pub-get-lock.yml
+          git commit -m "Update pubspec lockfile"
+          git push origin HEAD:arena/2d10a080-tactix-flutter
